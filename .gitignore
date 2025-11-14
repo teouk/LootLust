@@ -13,7 +13,6 @@ target/
 *.iml
 *.ipr
 pom.xml
-.gitignore
 
 ### Eclipse ###
 .apt_generated
