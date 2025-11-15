@@ -70,9 +70,9 @@ public class Main extends Application {
 	 */
 	public void start(Stage primaryStage) {
 		// Load images. Note we use png images with a transparent background.
-		playerImage = new Image("player.png");
-		dirtImage = new Image("dirt.png");
-		iconImage = new Image("icon.png");
+		playerImage = new Image(Objects.requireNonNull(getClass().getResource("/images/player.png")).toExternalForm());
+		dirtImage = new Image(Objects.requireNonNull(getClass().getResource("/images/dirt.png")).toExternalForm());
+		iconImage = new Image(Objects.requireNonNull(getClass().getResource("/images/icon.png")).toExternalForm());
 
 		// Build the GUI 
 		Pane root = buildGUI();
