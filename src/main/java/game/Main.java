@@ -36,6 +36,7 @@ public class Main extends Application {
 	private static final int WINDOW_WIDTH = 800;
 	private static final int WINDOW_HEIGHT = 500;
 
+
 	// The dimensions of the canvas
 	private static final int CANVAS_WIDTH = 600;
 	private static final int CANVAS_HEIGHT = 400;
@@ -60,6 +61,8 @@ public class Main extends Application {
 	// X and Y coordinate of player on the grid.
 	private int playerX = 0;
 	private int playerY = 0;
+
+    //test
 	
 	// Timeline which will cause the tick method to be called periodically.
 	private Timeline tickTimeline; 
