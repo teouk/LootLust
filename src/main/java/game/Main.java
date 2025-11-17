@@ -63,6 +63,7 @@ public class Main extends Application {
 	private int playerY = 0;
 
     //test
+	//testing for femi
 	
 	// Timeline which will cause the tick method to be called periodically.
 	private Timeline tickTimeline; 
