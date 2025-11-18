@@ -2,19 +2,19 @@ package entity;
 import utils.Directions;
 
 /**
- * This stores and manages player types and their movements
+ * This stores and manages entity types and their movements
  * while validating their intended direction moves.
  *
  * @author Teoman Pisenis
  */
-public abstract class PlayerCharacter {
+public abstract class Entity {
     protected Directions direction;
 
     /**
-     * Create player character
-     * @param direction Direction which player intends to move to.
+     * Create entity character
+     * @param direction Direction which entity intends to move to.
      */
-    public PlayerCharacter(Directions direction) {
+    public Entity(Directions direction) {
         this.direction = direction;
     }
 
