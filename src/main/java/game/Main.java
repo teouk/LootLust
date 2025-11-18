@@ -112,6 +112,18 @@ public class Main extends Application {
         if (Objects.requireNonNull(event.getCode()) == KeyCode.RIGHT) {// The right key was pressed. So move the player right by one cell.
             playerX = playerX + 1;
         }
+
+		if (Objects.requireNonNull(event.getCode()) == KeyCode.LEFT) {// The left key was pressed. So move the player left by one cell.
+			playerX = playerX - 1;
+		}
+
+		if (Objects.requireNonNull(event.getCode()) == KeyCode.UP) {// The up key was pressed. So move the player up by one cell.
+			playerY = playerY - 1;
+		}
+
+		if (Objects.requireNonNull(event.getCode()) == KeyCode.DOWN) {// The down key was pressed. So move the player down by one cell.
+			playerY = playerY + 1;
+		}
 		
 		// Redraw game as the player may have moved.
 		drawGame();
