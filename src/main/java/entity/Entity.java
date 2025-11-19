@@ -31,4 +31,12 @@ public abstract class Entity {
             return "unknown";
         }
     }
+
+    public String getEntityTypeName() {
+        if (this instanceof FlyingAssasin) {
+            return "FA";
+        } else {
+            return "Unknown";
+        }
+    }
 }
