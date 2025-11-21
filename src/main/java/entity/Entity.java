@@ -1,4 +1,5 @@
 package entity;
+
 import utils.Directions;
 
 /**
@@ -8,35 +9,41 @@ import utils.Directions;
  * @author Teoman Pisenis
  */
 public abstract class Entity {
+    protected int x;
+    protected int y;
     protected Directions direction;
+    protected boolean isAlive;
 
-    /**
-     * Create entity character
-     * @param direction Direction which entity intends to move to.
-     */
-    public Entity(Directions direction) {
+    public Entity(int x, int y, Directions direction) {
+        this.x = x;
+        this.y = y;
+        this.direction = direction;
+        this.isAlive = true;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public Directions getDirection() {
+        return direction;
+    }
+
+    public void setDirection(Directions direction) {
         this.direction = direction;
     }
 
-    public String getDirection() {
-        if (direction == Directions.UP) {
-            return "up";
-        } else if (direction == Directions.DOWN) {
-            return "down";
-        } else if (direction == Directions.LEFT) {
-            return "left";
-        } else if (direction == Directions.RIGHT) {
-            return "right";
-        } else  {
-            return "unknown";
-        }
+    public boolean isAlive() {
+        return isAlive;
     }
 
-    public String getEntityTypeName() {
-        if (this instanceof FlyingAssasin) {
-            return "FA";
-        } else {
-            return "Unknown";
-        }
+    public void kill() {
+        isAlive = false;
     }
+
+    public abstract String getEntityType();
 }

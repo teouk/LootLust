@@ -1,21 +1,29 @@
 package model;
 
 import javafx.scene.paint.Color;
+import utils.Colours;
 
 import java.util.ArrayList;
 
 public class Tile {
     private final int x;
     private final int y;
-    private final boolean isWalkable;
-    private final Color[] tileColour;
+    private final Colours[] tileColour;
     private ArrayList<Object> tileObjects;
 
     public Tile(int x, int y, Color[] tileColour) {
         this.x = x;
         this.y = y;
-        this.isWalkable = true;
-        this.tileColour = tileColour;
+        this.tileColour = new Colours[tileColour.length];
+    }
+
+    public boolean isMutualColour(Tile other) {
+        for (int i = 0; i < tileColour.length; i++) {
+            if (tileColour[i] != other.tileColour[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public int getX() {
@@ -26,11 +34,7 @@ public class Tile {
         return y;
     }
 
-    public boolean isWalkable() {
-        return isWalkable;
-    }
-
-    public Color[] getTileColour() {
+    public Colours[] getTileColour() {
         return tileColour;
     }
 
