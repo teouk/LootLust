@@ -1,8 +1,15 @@
 module com.example.groupjavafx {
     requires javafx.controls;
-    requires javafx.fxml;
+    requires javafx.graphics;
     requires java.desktop;
 
     exports game;
-    opens game to javafx.fxml, javafx.graphics;
+    exports entity;
+    exports Items;
+    exports model;
+    exports utils;
+
+    opens game to javafx.graphics;
+    opens entity to javafx.graphics;
+    opens Items to javafx.graphics;
 }
