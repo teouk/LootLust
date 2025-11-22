@@ -39,6 +39,15 @@ public class Level {
         }
     }
 
+    public Item getItemAt(int x, int y) {
+        for (Item item : items) {
+            if (item.getX() == x && item.getY() == y && !item.isCollected()) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public int getWidth() {
         return width;
     }

@@ -39,4 +39,19 @@ public class GateAndLevers extends Item {
     public void setOpen(boolean open) {
         isOpen = open;
     }
+
+    @Override
+    protected String getSpritePath() {
+        return "images/items/gatesandlevers.png";
+    }
+
+    @Override
+    public String getSymbol() {
+        return "";
+    }
+
+    @Override
+    public boolean isCollectable() {
+        return false;
+    }
 }

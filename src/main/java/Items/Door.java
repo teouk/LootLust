@@ -22,6 +22,15 @@ public class Door extends Item {
         super(isCollectable, objImg);
     }
 
+    /**
+     * To get location of the door.
+     * @param x width
+     * @param y height
+     */
+    public Door(int x, int y) {
+        super(x, y);
+    }
+
     public boolean isExit() {
         return isExit;
     }
@@ -36,5 +45,20 @@ public class Door extends Item {
 
     public void setLocked(boolean locked) {
         isLocked = locked;
+    }
+
+    @Override
+    protected String getSpritePath() {
+        return "images/items/door.png";
+    }
+
+    @Override
+    public String getSymbol() {
+        return "";
+    }
+
+    @Override
+    public boolean isCollectable() {
+        return false;
     }
 }

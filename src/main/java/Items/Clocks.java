@@ -22,6 +22,11 @@ public class Clocks extends Item {
         super(isCollectable, objImg);
     }
 
+    public Clocks(int x, int y, double extraTime) {
+        super(x, y);
+        this.extraTime = extraTime;
+    }
+
     public double getExtraTime() {
         return extraTime;
     }
@@ -36,5 +41,20 @@ public class Clocks extends Item {
 
     public void setInGameTime(double inGameTime) {
         this.inGameTime = inGameTime;
+    }
+
+    @Override
+    protected String getSpritePath() {
+        return "images/items/clocks.png";
+    }
+
+    @Override
+    public String getSymbol() {
+        return "";
+    }
+
+    @Override
+    public boolean isCollectable() {
+        return true;
     }
 }

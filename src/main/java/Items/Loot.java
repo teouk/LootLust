@@ -38,6 +38,11 @@ public class Loot extends Item {
         this.coinType = coinType;
     }
 
+    public Loot(int x, int y, CoinType coinType) {
+        super(x, y);
+        this.coinType = coinType;
+    }
+
     //normal setters and getters
     public float getPrice() {
         return price;
@@ -69,5 +74,24 @@ public class Loot extends Item {
 
     public void setCoinType(CoinType coinType) {
         this.coinType = coinType;
+    }
+
+    public int getValue() {
+        return coinType.getValue();
+    }
+
+    @Override
+    public String getSymbol() {
+        return coinType.getSymbol();
+    }
+
+    @Override
+    public boolean isCollectable() {
+        return true;
+    }
+
+    @Override
+    protected String getSpritePath() {
+        return coinType.getSpritePath();
     }
 }

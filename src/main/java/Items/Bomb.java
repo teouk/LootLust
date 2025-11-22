@@ -13,6 +13,8 @@ public class Bomb extends Item {
 
     private double explosiveRadius;
     private double downTime;
+    private boolean exploded;
+    private boolean triggered;
 
 
     /**
@@ -23,7 +25,13 @@ public class Bomb extends Item {
         super(isCollectable, objImg);
     }
 
+    public Bomb(int x, int y) {
+        super(x, y);
+        this.downTime = 3;
+        this.triggered = false;
+        this.exploded = false;
 
+    }
     /**
      * Simulates the bomb explosion by updating the image.
      * <p>Note: This method only updates visuals.
@@ -49,5 +57,47 @@ public class Bomb extends Item {
 
     public void setDownTime(double downTime) {
         this.downTime = downTime;
+    }
+
+    public boolean isExploded() {
+        return exploded;
+    }
+
+    public void explode() {
+        this.exploded = true;
+    }
+
+    public boolean isTriggered() {
+        return triggered;
+    }
+
+    public void trigger() {
+        if (!triggered && !exploded) {
+            triggered = true;
+        }
+    }
+
+    @Override
+    protected String getSpritePath() {
+        if (exploded) {
+            return null;
+        }
+        return "images/items/bomb.png";
+    }
+
+    @Override
+    public String getSymbol() {
+        if (exploded) {
+            return "";
+        } else if (triggered) {
+            return String.valueOf(downTime);
+        } else {
+            return "B";
+        }
+    }
+
+    @Override
+    public boolean isCollectable() {
+        return false;
     }
 }
