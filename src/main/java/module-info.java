@@ -5,11 +5,11 @@ module com.example.groupjavafx {
 
     exports game;
     exports entity;
-    exports Items;
+    exports items;
     exports model;
     exports utils;
 
     opens game to javafx.graphics;
     opens entity to javafx.graphics;
-    opens Items to javafx.graphics;
+    opens items to javafx.graphics;
 }

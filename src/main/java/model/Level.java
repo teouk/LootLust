@@ -1,6 +1,6 @@
 package model;
 
-import Items.Item;
+import items.Item;
 import entity.NPC;
 import entity.Player;
 

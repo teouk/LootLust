@@ -1,4 +1,4 @@
-package Items;
+package items;
 
 /**
  * Represents a door within the game.

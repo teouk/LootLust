@@ -1,11 +1,7 @@
 package entity;
 
-import Items.*;
 import model.Level;
 import utils.Directions;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SmartThief extends NPC {
 

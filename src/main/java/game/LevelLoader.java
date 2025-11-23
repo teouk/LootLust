@@ -1,6 +1,6 @@
 package game;
 
-import Items.*;
+import items.*;
 import entity.*;
 import model.*;
 import utils.*;
@@ -50,7 +50,7 @@ public class LevelLoader {
                     int fax = Integer.parseInt(parts[1]);
                     int fay = Integer.parseInt(parts[2]);
                     Directions faDir = Directions.valueOf(parts[3]);
-                    level.addNPC(new FlyingAssasin(fax, fay, faDir));
+                    level.addNPC(new FlyingAssassin(fax, fay, faDir));
                     break;
 
                 case "FLOOR_THIEF":
@@ -82,11 +82,18 @@ public class LevelLoader {
                     level.addItem(new Clocks(cx, cy, bonus));
                     break;
 
-                case "GATE", "LEVER":
+                case "GATE":
                     int gx = Integer.parseInt(parts[1]);
                     int gy = Integer.parseInt(parts[2]);
                     Colours gColor = Colours.valueOf(parts[3]);
-                    level.addItem(new GateAndLevers(gx, gy, gColor));
+                    level.addItem(new Gate(gx, gy, gColor));
+                    break;
+
+                case "LEVER":
+                    int lvx = Integer.parseInt(parts[1]);
+                    int lvy = Integer.parseInt(parts[2]);
+                    Colours lColor = Colours.valueOf(parts[3]);
+                    level.addItem(new Lever(lvx, lvy, lColor));
                     break;
 
                 case "BOMB":
