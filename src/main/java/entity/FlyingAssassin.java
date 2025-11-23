@@ -2,6 +2,11 @@ package entity;
 
 import utils.Directions;
 
+/**
+ * Flying assassin is a NPC that turns when it reaches the boarder
+ *
+ * @author Rhys Phillips
+ */
 public class FlyingAssassin {
     //current position, direction and level boundaries of the flying assassin
     private int x;
