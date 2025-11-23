@@ -1,0 +1,75 @@
+package game;
+
+import utils.Directions;
+
+public class FlyingAssassin {
+    //current position, direction and level boundaries of the flying assassin
+    private int x;
+    private int y;
+    private Directions direction;
+    private int levelWidth;
+    private int levelHeight;
+
+    /**
+     * Creates a new Flying assassin
+     *
+     * @param startX starting x coordinate
+     * @param startY starting y coordinate
+     * @param startDirection starting movement direction (which way its facing)
+     * @param levelWidth max width of the level
+     * @param levelHeight max height of the level
+     */
+    public FlyingAssassin(int startX, int startY, Directions startDirection, int levelWidth, int levelHeight) {
+        this.x = startX;
+        this.y = startY;
+        this.direction = startDirection;
+        this.levelWidth = levelWidth;
+        this.levelHeight = levelHeight;
+    }
+
+public void tick() {
+    int nextX = x;
+    int nextY = y;
+
+    switch (direction) {
+        case UP: nextY--; break;
+        case DOWN: nextY++; break;
+        case LEFT: nextX--; break;
+        case RIGHT: nextX++; break;
+    }
+
+    // checking if the next move will hit a boundary
+    if (nextX < 0 || nextX >= levelWidth|| nextY < 0 || nextY >= levelHeight) {
+        reverse(); // change the direction
+        return;
+    }
+
+    //otherwise just move
+    x = nextX;
+    y = nextY;
+}
+
+    /**
+     * reverses the direction of the flying assassin
+     */
+    private void reverse(){
+        direction = switch (direction) {
+            case UP -> Directions.DOWN;
+            case DOWN -> Directions.UP;
+            case LEFT -> Directions.RIGHT;
+            case RIGHT -> Directions.LEFT;
+        };
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public Directions getDirection() {
+        return direction;
+    }
+}

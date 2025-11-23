@@ -19,6 +19,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import utils.Directions;
 
 import java.util.Objects;
 
@@ -32,6 +33,9 @@ import java.util.Objects;
  * @author Liam O'Reilly
  */
 public class Main extends Application {
+	private FlyingAssassin assassin;
+	private Image assassinImage;
+
 	// The dimensions of the window
 	private static final int WINDOW_WIDTH = 800;
 	private static final int WINDOW_HEIGHT = 500;
@@ -78,10 +82,15 @@ public class Main extends Application {
 		playerImage = new Image(Objects.requireNonNull(getClass().getResource("/images/player.png")).toExternalForm());
 		dirtImage = new Image(Objects.requireNonNull(getClass().getResource("/images/dirt.png")).toExternalForm());
 		iconImage = new Image(Objects.requireNonNull(getClass().getResource("/images/icon.png")).toExternalForm());
+		// CHANGE THE PNG
+		assassinImage = new Image(Objects.requireNonNull(getClass().getResource("/images/player.png")).toExternalForm());
 
 		// Build the GUI 
 		Pane root = buildGUI();
-		
+
+		// Create a Flying Assassin NPC - can be changed later when
+		assassin = new FlyingAssassin(3,2,Directions.UP,GRID_WIDTH,CANVAS_HEIGHT / GRID_CELL_HEIGHT);
+
 		// Create a scene from the GUI
 		Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
 				
@@ -154,7 +163,15 @@ public class Main extends Application {
 		}
 		
 		// Draw player at the current location
-		gc.drawImage(playerImage, playerX * GRID_CELL_WIDTH, playerY * GRID_CELL_HEIGHT);			
+		gc.drawImage(playerImage, playerX * GRID_CELL_WIDTH, playerY * GRID_CELL_HEIGHT);
+
+		if (assassin != null) {
+			gc.drawImage(
+					assassinImage,
+					assassin.getX() * GRID_CELL_WIDTH,
+					assassin.getY() * GRID_CELL_HEIGHT
+			);
+		}
 	}
 	
 	/**
@@ -183,13 +200,10 @@ public class Main extends Application {
 	 * over them all and calling their own tick method). 
 	 */
 	public void tick() {
-		// Here we move the player right one cell and teleport
-		// them back to the left side when they reach the right side.
-		playerX = playerX + 1;
-		if (playerX > 11) {
-			playerX = 0;
+		// Move the Flying Assassin
+		if (assassin != null) {
+			assassin.tick();
 		}
-		// We then redraw the whole canvas.
 		drawGame();
 	}
 	
