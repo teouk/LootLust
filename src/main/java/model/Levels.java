@@ -7,13 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
-import Items.Item;
-import Items.Loot;
-import Items.Lever;
-import Items.Door;
-import Items.Clocks;
-import Items.Gate;
-import Items.Bomb;
+import items.*;
 import entity.FloorFollowingThief;
 import entity.FlyingAssassin;
 import entity.SmartThief;

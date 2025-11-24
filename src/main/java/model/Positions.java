@@ -1,6 +1,6 @@
 package model;
 
-import Items.Item;
+import items.Item;
 import entity.Entity;
 import items.Item;
 import model.Levels;
