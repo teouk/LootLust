@@ -82,7 +82,7 @@ public class FlyingAssassin extends NPC {
 
     @Override
     public String getSpritePath() {
-        return "images/enemies/Flying_Assassin_Down.png";
+        return "src/main/resources/images/enemies/Flying_Assassin_Down.png";
     }
 
     @Override
