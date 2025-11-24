@@ -2,6 +2,7 @@ package entity;
 
 import model.Level;
 import utils.Directions;
+import java.util.Objects;
 
 public class SmartThief extends NPC {
 
@@ -41,6 +42,6 @@ public class SmartThief extends NPC {
 
     @Override
     public String getSpritePath() {
-        return "images/enemies/Smart_Thief_Down.png";
+        return Objects.requireNonNull(getClass().getResource("/entity/smart_thief.png")).toString();
     }
 }

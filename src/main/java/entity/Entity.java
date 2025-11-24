@@ -62,7 +62,7 @@ public abstract class Entity {
                 sprite = new Image(new FileInputStream(spritePath));
             }
         } catch (Exception e) {
-            System.out.println("Could not load sprite");
+            System.out.println(e.getMessage());
             sprite = null;
         }
     }

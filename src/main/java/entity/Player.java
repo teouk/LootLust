@@ -2,6 +2,8 @@ package entity;
 
 import utils.Directions;
 
+import java.util.Objects;
+
 public class Player extends Entity {
 
     private int score;
@@ -26,6 +28,6 @@ public class Player extends Entity {
 
     @Override
     public String getSpritePath() {
-        return "images/player/player.png";
+        return Objects.requireNonNull(getClass().getResource("images/player/player.png")).toString();
     }
 }

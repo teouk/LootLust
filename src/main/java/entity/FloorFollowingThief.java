@@ -30,6 +30,6 @@ public class FloorFollowingThief extends NPC {
 
     @Override
     public String getSpritePath() {
-        return "images/enemies/Floor_Following_Thief_Down.png";
+        return "src/main/resources/images/enemies/Floor_Following_Thief_Down.png";
     }
 }
