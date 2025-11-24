@@ -17,11 +17,14 @@ import javafx.scene.input.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import model.Level;
 import utils.Directions;
 
+import java.io.IOException;
 import java.util.Objects;
 
 /**
@@ -34,6 +37,8 @@ import java.util.Objects;
  * @author Liam O'Reilly
  */
 public class Main extends Application {
+    private static final int TILE_SIZE = 60;
+
 	private FlyingAssassin assassin;
 	private Image assassinImage;
 
@@ -57,6 +62,8 @@ public class Main extends Application {
 	// (in this setup) as we need to access it in different methods.
 	// We could use FXML to place code in the controller instead.
 	private Canvas canvas;
+    private GameEngine engine;
+    private GameCanvas gameCanvas;
 		
 	// Loaded images
 	private Image playerImage;
@@ -80,37 +87,42 @@ public class Main extends Application {
 	 * @param primaryStage The stage that is to be used for the application.
 	 */
 	public void start(Stage primaryStage) {
-		// Load images. Note we use png images with a transparent background.
-		playerImage = new Image(Objects.requireNonNull(getClass().getResource("/images/player.png")).toExternalForm());
-		dirtImage = new Image(Objects.requireNonNull(getClass().getResource("/images/dirt.png")).toExternalForm());
-		iconImage = new Image(Objects.requireNonNull(getClass().getResource("/images/icon.png")).toExternalForm());
-		// CHANGE THE PNG
-		assassinImage = new Image(Objects.requireNonNull(getClass().getResource("/images/player.png")).toExternalForm());
 
-		// Build the GUI 
-		Pane root = buildGUI();
+        try {
+            Level level = LevelLoader.loadLevel("src/main/resources/levels/level2.txt");
+            engine = new GameEngine(level);
+            gameCanvas = new GameCanvas();
 
-		// Create a Flying Assassin NPC - can be changed later when
-		assassin = new FlyingAssassin(3,2,Directions.UP,GRID_WIDTH,CANVAS_HEIGHT / GRID_CELL_HEIGHT);
+            canvas = new Canvas(
+                    level.getWidth() * TILE_SIZE,
+                    level.getHeight() * TILE_SIZE
+            );
 
-		// Create a scene from the GUI
-		Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
-				
-		// Register an event handler for key presses.
-		// This causes the processKeyEvent method to be called each time a key is pressed.
-		scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
-				
-		// Register a tick method to be called periodically.
-		// Make a new timeline with one keyframe that triggers the tick method every half a second.
-		tickTimeline = new Timeline(new KeyFrame(Duration.millis(500), event -> tick()));
-		 // Loop the timeline forever
-		tickTimeline.setCycleCount(Animation.INDEFINITE);
-		// We start the timeline upon a button press.
-		
-		// Display the scene on the stage
-		drawGame();
-		primaryStage.setScene(scene);
-		primaryStage.show();
+            GraphicsContext gc = canvas.getGraphicsContext2D();
+
+            StackPane root = new StackPane(canvas);
+            Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+            // Register an event handler for key presses.
+            // This causes the processKeyEvent method to be called each time a key is pressed.
+            scene.addEventFilter(KeyEvent.KEY_PRESSED, this::processKeyEvent);
+
+            // Register a tick method to be called periodically.
+            // Make a new timeline with one keyframe that triggers the tick method every half a second.
+            tickTimeline = new Timeline(new KeyFrame(Duration.millis(500), event -> tick()));
+            // Loop the timeline forever
+            tickTimeline.setCycleCount(Animation.INDEFINITE);
+            // We start the timeline upon a button press.
+
+
+            // Display the scene on the stage
+            drawGame();
+            primaryStage.setScene(scene);
+            primaryStage.show();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 	}
 	
 	/**

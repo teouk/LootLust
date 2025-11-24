@@ -2,28 +2,50 @@ package model;
 
 import javafx.scene.paint.Color;
 import utils.Colours;
-
 import java.util.ArrayList;
 
 public class Tile {
-    private final int x;
-    private final int y;
-    private final Colours[] tileColour;
+    private int x;
+    private int y;
+    private final Colours[] tileColours;
     private ArrayList<Object> tileObjects;
 
     public Tile(int x, int y, Color[] tileColour) {
         this.x = x;
         this.y = y;
-        this.tileColour = new Colours[tileColour.length];
+        this.tileColours = new Colours[tileColour.length];
+    }
+
+    public Tile(Colours top, Colours right, Colours bottom, Colours left) {
+        this.tileColours = new Colours[]{top, right, bottom, left};
+    }
+
+    public Tile(String colourString) {
+        if (colourString.length() != 4) {
+            System.out.println("Invalid colour string");
+        }
+        this.tileColours = new Colours[4];
+        for (int i = 0; i < 4; i++) {
+            this.tileColours[i] = Colours.fromChar(colourString.charAt(i));
+        }
     }
 
     public boolean isMutualColour(Tile other) {
-        for (int i = 0; i < tileColour.length; i++) {
-            if (tileColour[i] != other.tileColour[i]) {
-                return false;
+        for (Colours c : this.tileColours) {
+            if (other.hasColour(c)) {
+                return true;
             }
         }
-        return true;
+        return false;
+    }
+
+    public boolean hasColour(Colours colour) {
+        for (Colours c : tileColours) {
+            if (c == colour) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int getX() {
@@ -34,8 +56,8 @@ public class Tile {
         return y;
     }
 
-    public Colours[] getTileColour() {
-        return tileColour;
+    public Colours[] getTileColours() {
+        return tileColours;
     }
 
     public ArrayList<Object> getTileObjects() {

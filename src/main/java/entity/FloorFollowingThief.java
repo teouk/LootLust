@@ -27,4 +27,9 @@ public class FloorFollowingThief extends NPC {
     public String getEntityType() {
         return "F";
     }
+
+    @Override
+    public String getSpritePath() {
+        return "images/enemies/Floor_Following_Thief_Down.png";
+    }
 }

@@ -38,4 +38,9 @@ public class SmartThief extends NPC {
     public String getEntityType() {
         return "S";
     }
+
+    @Override
+    public String getSpritePath() {
+        return "images/enemies/Smart_Thief_Down.png";
+    }
 }

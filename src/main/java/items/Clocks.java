@@ -45,7 +45,7 @@ public class Clocks extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "images/items/clocks.png";
+        return "images/items/clock.png";
     }
 
     @Override

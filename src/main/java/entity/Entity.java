@@ -1,6 +1,10 @@
 package entity;
 
 import utils.Directions;
+import javafx.scene.image.Image;
+
+import java.io.FileInputStream;
+
 
 /**
  * This stores and manages entity types and their movements
@@ -13,12 +17,14 @@ public abstract class Entity {
     protected int y;
     protected Directions direction;
     protected boolean isAlive;
+    protected Image sprite;
 
     public Entity(int x, int y, Directions direction) {
         this.x = x;
         this.y = y;
         this.direction = direction;
         this.isAlive = true;
+        loadSprite();
     }
 
     public int getX() {
@@ -45,5 +51,22 @@ public abstract class Entity {
         isAlive = false;
     }
 
+    public Image getSprite() {
+        return sprite;
+    }
+
+    protected void loadSprite() {
+        try {
+            String spritePath = getSpritePath();
+            if (spritePath != null) {
+                sprite = new Image(new FileInputStream(spritePath));
+            }
+        } catch (Exception e) {
+            System.out.println("Could not load sprite");
+            sprite = null;
+        }
+    }
+
     public abstract String getEntityType();
+    public abstract String getSpritePath();
 }

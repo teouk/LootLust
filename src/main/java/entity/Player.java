@@ -23,4 +23,9 @@ public class Player extends Entity {
     public String getEntityType() {
         return "P";
     }
+
+    @Override
+    public String getSpritePath() {
+        return "images/player/player.png";
+    }
 }

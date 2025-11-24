@@ -1,0 +1,115 @@
+package game;
+
+import entity.*;
+import items.*;
+import model.*;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.image.Image;
+import utils.Colours;
+
+public class GameCanvas {
+    private static final int TILE_SIZE = 60;
+
+    public void render(GraphicsContext gc, GameEngine engine) {
+        Level level = engine.getLevel();
+
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, level.getWidth(), level.getHeight());
+    }
+
+
+    private void drawTiles(GraphicsContext gc, Level level) {
+        for (int y = 0; y < level.getHeight(); y++) {
+            for (int x = 0; x < level.getWidth(); x++) {
+                Tile tile = level.getTile(x, y);
+                Colours[] colours = tile.getTileColours();
+
+                int px = x * TILE_SIZE;
+                int py = y * TILE_SIZE;
+
+                // Drawing all 4 tiles (Top, Right, Bottom, Left)
+                // Top half
+                gc.setFill(colours[0].toFXColor());
+                gc.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+                //Bottom half
+                gc.setFill(colours[1].toFXColor());
+                gc.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+                //Right half
+                gc.setFill(colours[2].toFXColor());
+                gc.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+                //Left Half
+                gc.setFill(colours[3].toFXColor());
+                gc.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+                //Borders
+                gc.setStroke(Color.DARKGRAY);
+                gc.setLineWidth(2);
+                gc.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
+            }
+        }
+    }
+
+    private void drawItems(GraphicsContext gc, Level level) {
+        for (Item item : level.getItems()) {
+            if (!item.isCollected()) {
+                int px = item.getX() * TILE_SIZE;
+                int py = item.getY() * TILE_SIZE;
+
+                Image sprite = item.getSprite();
+                if (sprite != null) {
+                    gc.drawImage(sprite, px, py, TILE_SIZE, TILE_SIZE);
+                } else {
+                    System.out.println("Sprite is not found for item");
+
+                    if (item instanceof Gate && !((Gate) item).isOpen()) {
+                        gc.setFill(Color.RED);
+                    } else if (item instanceof Bomb && ((Bomb) item).isTriggered()) {
+                        gc.setFill(Color.RED);
+                    } else {
+                        gc.setFill(Color.GREEN);
+                    }
+                }
+            }
+        }
+    }
+
+    public void drawEntities(GraphicsContext gc, Level level) {
+        for (NPC npc : level.getNPCs()) {
+            if (npc.isAlive()) {
+                int px = npc.getX() * TILE_SIZE;
+                int py = npc.getY() * TILE_SIZE;
+
+                Image sprite = npc.getSprite();
+                if (sprite != null) {
+                    gc.drawImage(sprite, px, py, TILE_SIZE, TILE_SIZE);
+                } else {
+                    System.out.println("Sprite is not found for item");
+
+                    switch (npc) {
+                        case FlyingAssassin flyingAssassin -> gc.setFill(Color.RED);
+                        case FloorFollowingThief floorFollowingThief -> gc.setFill(Color.ORANGE);
+                        case SmartThief smartThief -> gc.setFill(Color.PURPLE);
+                        default -> {
+                        }
+                    }
+                }
+            }
+        }
+        Player player = level.getPlayer();
+        if (player.isAlive()) {
+            int px = player.getX() * TILE_SIZE;
+            int py = player.getY() * TILE_SIZE;
+
+            Image sprite = player.getSprite();
+            if (sprite != null) {
+                gc.drawImage(sprite, px, py, TILE_SIZE, TILE_SIZE);
+            } else {
+                System.out.println("Player image is not found");
+            }
+        }
+    }
+}

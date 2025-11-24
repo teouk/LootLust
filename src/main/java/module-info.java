@@ -2,6 +2,7 @@ module com.example.groupjavafx {
     requires javafx.controls;
     requires javafx.graphics;
     requires java.desktop;
+    requires java.sql;
 
     exports game;
     exports entity;

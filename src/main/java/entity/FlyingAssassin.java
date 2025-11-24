@@ -81,6 +81,11 @@ public class FlyingAssassin extends NPC {
     }
 
     @Override
+    public String getSpritePath() {
+        return "images/enemies/Flying_Assassin_Down.png";
+    }
+
+    @Override
     public void move(Level level) {
 
     }
