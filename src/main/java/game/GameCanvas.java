@@ -14,8 +14,14 @@ public class GameCanvas {
     public void render(GraphicsContext gc, GameEngine engine) {
         Level level = engine.getLevel();
 
+        // 1. Clear the screen (Using TILE_SIZE to cover the whole area)
         gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, level.getWidth(), level.getHeight());
+        gc.fillRect(0, 0, level.getWidth() * TILE_SIZE, level.getHeight() * TILE_SIZE);
+
+        // 2. Call the draw methods (These were missing in your original render method)
+        drawTiles(gc, level);
+        drawItems(gc, level);
+        drawEntities(gc, level);
     }
 
 

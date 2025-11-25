@@ -35,6 +35,14 @@ public abstract class Entity {
         return y;
     }
 
+    public void setX(int x) {
+        this.x = x;
+    }
+
+    public void setY(int y) {
+        this.y = y;
+    }
+
     public Directions getDirection() {
         return direction;
     }

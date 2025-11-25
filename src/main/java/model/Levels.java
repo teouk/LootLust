@@ -51,11 +51,11 @@ public class Levels {
         
     }
 
-    private Tile createTile(String x){
+    /*private Tile createTile(String x){
         String[] parts = x.split("");
         Tile tile = tile();
         return tile;
-    }
+    }*/
 
     private Item createItem(String x){
         String[] parts = x.split(",");
