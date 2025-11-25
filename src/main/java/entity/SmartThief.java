@@ -42,6 +42,6 @@ public class SmartThief extends NPC {
 
     @Override
     public String getSpritePath() {
-        return Objects.requireNonNull(getClass().getResource("/entity/smart_thief.png")).toString();
+        return "src/main/resources/images/enemies/Smart_Thief_Down.png";
     }
 }

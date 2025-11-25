@@ -150,4 +150,8 @@ public class LevelLoader {
         reader.close();
         return level;
     }
+
+    public static void main(String[] args) throws IOException {
+        loadLevel("src/main/resources/levels/level2.txt");
+    }
 }

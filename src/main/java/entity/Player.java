@@ -28,6 +28,6 @@ public class Player extends Entity {
 
     @Override
     public String getSpritePath() {
-        return Objects.requireNonNull(getClass().getResource("images/player/player.png")).toString();
+        return "src/main/resources/images/player.png";
     }
 }

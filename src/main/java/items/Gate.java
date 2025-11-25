@@ -41,6 +41,6 @@ public class Gate extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "images/items/gate.png";
+        return "src/main/resources/images/items/gate.png";
     }
 }

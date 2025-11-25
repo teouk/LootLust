@@ -27,6 +27,6 @@ public class Lever extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "images/items/lever.png";
+        return "src/main/resources/images/items/lever.png";
     }
 }

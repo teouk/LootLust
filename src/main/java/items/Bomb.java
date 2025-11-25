@@ -82,7 +82,7 @@ public class Bomb extends Item {
         if (exploded) {
             return null;
         }
-        return "images/items/bomb.png";
+        return "src/main/resources/images/items/bomb.png";
     }
 
     @Override

@@ -49,7 +49,7 @@ public class Door extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "images/items/door.png";
+        return "src/main/resources/images/items/door.png";
     }
 
     @Override
