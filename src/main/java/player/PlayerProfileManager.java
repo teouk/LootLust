@@ -1,4 +1,4 @@
-package Player;
+package player;
 /**
  * Manages Player profiles, supporting creation, removal, and selection.
  * 

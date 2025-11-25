@@ -1,4 +1,4 @@
-package Player;
+package player;
 /**
  * Represents Player Profiles. Stores progression and identifiers.
  * Used in Highscore table, as well as saving/loading individual progress.
