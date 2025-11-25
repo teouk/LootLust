@@ -1,15 +1,13 @@
 package entity;
 
-import utils.Directions;
-
-import java.util.Objects;
+import utils.Direction;
 
 public class Player extends Entity {
 
     private int score;
 
     public Player(int x, int y) {
-        super(x, y, Directions.DOWN);
+        super(x, y, Direction.DOWN);
         this.score = 0;
     }
 

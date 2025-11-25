@@ -7,7 +7,7 @@ package utils;
  * @author Teoman Pisenis
  * @version 1.0
  */
-public enum Directions {
+public enum Direction {
     UP(0, -1),
     RIGHT(1, 0),
     DOWN(0, 1),
@@ -16,7 +16,7 @@ public enum Directions {
     private final int dx;
     private final int dy;
 
-    Directions(int dx, int dy) {
+    Direction(int dx, int dy) {
         this.dx = dx;
         this.dy = dy;
     }
@@ -24,40 +24,40 @@ public enum Directions {
     public int getDx() { return dx; }
     public int getDy() { return dy; }
 
-    public Directions opposite() {
-        if (this == Directions.UP) {
+    public Direction opposite() {
+        if (this == Direction.UP) {
             return DOWN;
-        } else if (this == Directions.DOWN) {
+        } else if (this == Direction.DOWN) {
             return UP;
-        } else if (this == Directions.LEFT) {
+        } else if (this == Direction.LEFT) {
             return RIGHT;
-        } else if (this == Directions.RIGHT) {
+        } else if (this == Direction.RIGHT) {
             return LEFT;
         }
         return this;
     }
 
-    public Directions rotateLeft() {
-        if (this == Directions.UP) {
+    public Direction rotateLeft() {
+        if (this == Direction.UP) {
             return LEFT;
-        } else if (this == Directions.LEFT) {
+        } else if (this == Direction.LEFT) {
             return DOWN;
-        } else if (this == Directions.DOWN) {
+        } else if (this == Direction.DOWN) {
             return RIGHT;
-        } else if (this == Directions.RIGHT) {
+        } else if (this == Direction.RIGHT) {
             return UP;
         }
         return this;
     }
 
-    public Directions rotateRight() {
-        if (this == Directions.UP) {
+    public Direction rotateRight() {
+        if (this == Direction.UP) {
             return RIGHT;
-        } else if (this == Directions.RIGHT) {
+        } else if (this == Direction.RIGHT) {
             return DOWN;
-        } else if (this == Directions.DOWN) {
+        } else if (this == Direction.DOWN) {
             return LEFT;
-        } else if (this == Directions.LEFT) {
+        } else if (this == Direction.LEFT) {
             return UP;
         }
         return this;

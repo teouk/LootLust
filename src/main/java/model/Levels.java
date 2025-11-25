@@ -13,10 +13,9 @@ import entity.FlyingAssassin;
 import entity.SmartThief;
 import entity.Player;
 import entity.Entity;
-import items.*;
 import utils.CoinType;
 import utils.Colours;
-import utils.Directions;
+import utils.Direction;
 /**
  * 
  * @author Femi Ajayi
@@ -93,13 +92,13 @@ public class Levels {
                 entity = new Player(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]));
                 break;
             case "FLOOR_THIEF":
-                entity = new FloorFollowingThief(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]),Directions.valueOf(parts[3]),Colours.valueOf(parts[4]));
+                entity = new FloorFollowingThief(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]), Direction.valueOf(parts[3]),Colours.valueOf(parts[4]));
                 break;
             case "SMART_THIEF":
-                entity = new SmartThief(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]),Directions.valueOf(parts[3]));
+                entity = new SmartThief(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]), Direction.valueOf(parts[3]));
                 break;
             case "FLYING_ASSASSIN":
-                entity = new FlyingAssassin(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]),Directions.valueOf(parts[3]));
+                entity = new FlyingAssassin(Integer.parseInt(parts[1]),Integer.parseInt(parts[2]), Direction.valueOf(parts[3]));
                 break;
             default:
                 throw new AssertionError();

@@ -1,15 +1,14 @@
 package entity;
 
 import model.Level;
-import model.Tile;
 import utils.Colours;
-import utils.Directions;
+import utils.Direction;
 
 public class FloorFollowingThief extends NPC {
 
     private Colours followColour;
 
-    public FloorFollowingThief(int x, int y, Directions directions, Colours followColour) {
+    public FloorFollowingThief(int x, int y, Direction directions, Colours followColour) {
         super(x, y, directions);
         this.followColour = followColour;
     }

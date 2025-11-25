@@ -1,11 +1,11 @@
 package entity;
 
 import model.Level;
-import utils.Directions;
+import utils.Direction;
 
 public abstract class NPC extends Entity {
 
-    public NPC(int x, int y, Directions direction) {
+    public NPC(int x, int y, Direction direction) {
         super(x, y, direction);
     }
 

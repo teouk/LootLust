@@ -1,7 +1,7 @@
 package entity;
 
 import model.Level;
-import utils.Directions;
+import utils.Direction;
 
 /**
  * Flying assassin is a NPC that turns when it reaches the boarder
@@ -12,7 +12,7 @@ public class FlyingAssassin extends NPC {
     //current position, direction and level boundaries of the flying assassin
     private int x;
     private int y;
-    private Directions direction;
+    private Direction direction;
     private int levelWidth;
     private int levelHeight;
 
@@ -23,7 +23,7 @@ public class FlyingAssassin extends NPC {
      * @param startY starting y coordinate
      * @param startDirection starting movement direction (which way its facing)
      */
-    public FlyingAssassin(int startX, int startY, Directions startDirection) {
+    public FlyingAssassin(int startX, int startY, Direction startDirection) {
         super(startX, startY, startDirection);
         this.levelWidth = levelWidth;
         this.levelHeight = levelHeight;
@@ -56,10 +56,10 @@ public class FlyingAssassin extends NPC {
      */
     private void reverse(){
         direction = switch (direction) {
-            case UP -> Directions.DOWN;
-            case DOWN -> Directions.UP;
-            case LEFT -> Directions.RIGHT;
-            case RIGHT -> Directions.LEFT;
+            case UP -> Direction.DOWN;
+            case DOWN -> Direction.UP;
+            case LEFT -> Direction.RIGHT;
+            case RIGHT -> Direction.LEFT;
         };
     }
 
@@ -71,7 +71,7 @@ public class FlyingAssassin extends NPC {
         return y;
     }
 
-    public Directions getDirection() {
+    public Direction getDirection() {
         return direction;
     }
 

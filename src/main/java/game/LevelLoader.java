@@ -77,14 +77,14 @@ public class LevelLoader {
                     case "FLYING_ASSASSIN":
                         int fax = Integer.parseInt(parts[1]);
                         int fay = Integer.parseInt(parts[2]);
-                        Directions faDir = Directions.valueOf(parts[3]);
+                        Direction faDir = Direction.valueOf(parts[3]);
                         level.addNPC(new FlyingAssassin(fax, fay, faDir));
                         break;
 
                     case "FLOOR_THIEF":
                         int ftx = Integer.parseInt(parts[1]);
                         int fty = Integer.parseInt(parts[2]);
-                        Directions ftDir = Directions.valueOf(parts[3]);
+                        Direction ftDir = Direction.valueOf(parts[3]);
                         Colours ftColor = Colours.valueOf(parts[4]);
                         level.addNPC(new FloorFollowingThief(ftx, fty, ftDir, ftColor));
                         break;
@@ -92,7 +92,7 @@ public class LevelLoader {
                     case "SMART_THIEF":
                         int stx = Integer.parseInt(parts[1]);
                         int sty = Integer.parseInt(parts[2]);
-                        Directions stDir = Directions.valueOf(parts[3]);
+                        Direction stDir = Direction.valueOf(parts[3]);
                         level.addNPC(new SmartThief(stx, sty, stDir));
                         break;
 

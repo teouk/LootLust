@@ -1,12 +1,11 @@
 package entity;
 
 import model.Level;
-import utils.Directions;
-import java.util.Objects;
+import utils.Direction;
 
 public class SmartThief extends NPC {
 
-    public SmartThief(int x, int y, Directions direction) {
+    public SmartThief(int x, int y, Direction direction) {
         super(x, y, direction);
     }
 

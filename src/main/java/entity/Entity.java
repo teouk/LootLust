@@ -1,8 +1,7 @@
 package entity;
 
-import utils.Directions;
+import utils.Direction;
 import javafx.scene.image.Image;
-
 import java.io.FileInputStream;
 
 
@@ -15,11 +14,11 @@ import java.io.FileInputStream;
 public abstract class Entity {
     protected int x;
     protected int y;
-    protected Directions direction;
+    protected Direction direction;
     protected boolean isAlive;
     protected Image sprite;
 
-    public Entity(int x, int y, Directions direction) {
+    public Entity(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
         this.direction = direction;
@@ -43,11 +42,11 @@ public abstract class Entity {
         this.y = y;
     }
 
-    public Directions getDirection() {
+    public Direction getDirection() {
         return direction;
     }
 
-    public void setDirection(Directions direction) {
+    public void setDirection(Direction direction) {
         this.direction = direction;
     }
 
