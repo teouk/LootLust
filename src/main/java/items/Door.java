@@ -1,5 +1,10 @@
 package items;
 
+import entity.Entity;
+import entity.NPC;
+import entity.Player;
+import model.Level;
+
 /**
  * Represents a door within the game.
  * A door can optionally function as an exit point for the player and may be locked by the gate.
@@ -21,6 +26,10 @@ public class Door extends Item {
     public Door(boolean isCollectable, String objImg) {
         super(isCollectable, objImg);
     }
+
+//    public Door(int x, int y) {
+//        super(false, "images/items/door.png");
+//    }
 
     /**
      * To get location of the door.
@@ -61,4 +70,28 @@ public class Door extends Item {
     public boolean isCollectable() {
         return false;
     }
+
+    @Override
+    public void interact(Entity entity, Level level) {
+        // Door is never "collected"
+        if (!(entity instanceof Player) && !(entity instanceof NPC)) {
+            return;
+        }
+
+        boolean allItemsCollected = level.allRequiredItemsCollected();
+        boolean timeExpired = level.isTimeUp();
+
+        if (entity instanceof Player) {
+            if (allItemsCollected && !timeExpired) {
+                level.triggerWin(); // Player wins
+            }
+            // If player steps on door but not all items collected → nothing happens
+        }
+        else if (entity instanceof NPC) {
+            if (allItemsCollected || timeExpired) {
+                level.triggerLoss(); // NPC causes loss
+            }
+        }
+    }
+
 }

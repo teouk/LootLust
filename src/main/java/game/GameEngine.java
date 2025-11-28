@@ -12,7 +12,6 @@ public class GameEngine {
     private static final long NPC_MOVE_INTERVAL = 500_000_000;
 
     private Level level;
-    private double timeRemaining;
     private GameState state;
 
     public enum GameState {
@@ -21,7 +20,6 @@ public class GameEngine {
 
     public GameEngine(Level level) {
         this.level = level;
-        this.timeRemaining = level.getTimeLimit();
         this.state = GameState.PLAYING;
     }
 
@@ -71,38 +69,47 @@ public class GameEngine {
 
             Tile targetTile = level.getTile(nextX, nextY);
 
-            // 2. Check Color Match (The core mechanic)
+            // 2. Check for blocking gate on this tile
+            Item itemOnTile = level.getItemAt(nextX, nextY);
+            if (itemOnTile instanceof Gate gate && gate.isBlocking()) {
+                // Closed gate blocks movement entirely – cannot move onto or past it
+                return;
+            }
+
+            // 3. Check Color Match (The core mechanic)
             if (currentTile.isMutualColour(targetTile)) {
                 // Found a valid jump! Update player position.
                 player.setX(nextX);
                 player.setY(nextY);
 
-                // Handle Item Collection on the new tile
+                // Handle Item interaction on the new tile
                 collectItemAt(nextX, nextY);
                 return;
             }
+            // else: colours don't match, keep scanning further in this direction
         }
     }
 
+    /**
+     * Delegates item logic to the Item itself via polymorphism.
+     * Loot / Clocks / Bomb / Gate / Lever / Door all implement their
+     * own behaviour in their interact(...) method.
+     */
     private void collectItemAt(int x, int y) {
         Item item = level.getItemAt(x, y);
-        if (item != null && item.isCollectable()) {
-            item.setCollected(true);
-            if (item instanceof Loot) {
-                level.getPlayer().addScore(((Loot) item).getValue());
-            }
-            if (item instanceof Clocks) {
-                timeRemaining += ((Clocks) item).getExtraTime();
-            }
-            // Logic for Keys/Gates could go here
+        if (item == null) {
+            return;
         }
 
-        // Check for Door (Win Condition)
-        if (item instanceof Door) {
-            // Simplified win check: Win if door reached
-            // Real game might require all loot first
+        // Let the item decide what happens (score, time, gates, bombs, doors, etc.)
+        Player player = level.getPlayer();
+        item.interact(player, level);
+
+        // Update GameEngine state based on Level flags (set by Door, etc.)
+        if (level.isLevelCompleted()) {
             state = GameState.WON;
-            System.out.println("YOU WIN!");
+        } else if (level.isLevelFailed()) {
+            state = GameState.LOST;
         }
     }
 
@@ -133,8 +140,9 @@ public class GameEngine {
     }
 
     public double getTimeRemaining() {
-        return timeRemaining;
+        return level.getTimeRemaining();
     }
+
 
     public GameState getState() {
         return state;

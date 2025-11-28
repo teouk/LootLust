@@ -1,6 +1,8 @@
 package items;
 
+import entity.Entity;
 import javafx.scene.image.Image;
+import model.Level;
 
 import java.io.FileInputStream;
 
@@ -110,4 +112,6 @@ public abstract class Item {
     public abstract String getSymbol();
     public abstract boolean isCollectable();
     protected abstract String getSpritePath();
+    public abstract void interact(Entity entity, Level level);
+
 }

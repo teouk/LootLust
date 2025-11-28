@@ -16,11 +16,16 @@ public class Level {
     private final List<NPC> npcs;
     private final List<Item> items;
     private final int timeLimit;
+    private int timeRemaining;
+    private boolean levelCompleted = false;
+    private boolean levelFailed = false;
+
 
     public Level(int width, int height, int timeLimit) {
         this.width = width;
         this.height = height;
         this.timeLimit = timeLimit;
+        this.timeRemaining = timeLimit;
         this.tiles = new Tile[height][width];
         this.npcs = new ArrayList<>();
         this.items = new ArrayList<>();
@@ -83,4 +88,82 @@ public class Level {
     public int getTimeLimit() {
         return timeLimit;
     }
+
+    // added a remove item method to create the interaction method in Items
+    public void removeItem(Item item) {
+        item.setCollected(true);
+        items.remove(item);
+    }
+
+    /**
+     * Adjusts the remaining time in the level.
+     * @param amount positive value increases time, negative reduces time.
+     */
+    public void adjustTime(double amount) {
+        timeRemaining += amount;
+
+        // Prevent time from going above initial limit or below zero
+        if (timeRemaining > timeLimit) {
+            timeRemaining = timeLimit;
+        } else if (timeRemaining < 0) {
+            timeRemaining = 0;
+        }
+    }
+
+    //for gameEngine
+    public int getTimeRemaining() {
+        return timeRemaining;
+    }
+
+    /**
+     * Checks whether all required collectible items (e.g., Loot and Levers)
+     * have been collected by the player.
+     *
+     * @return true if all collectible items have been collected.
+     */
+    public boolean allRequiredItemsCollected() {
+        for (Item item : items) {
+            if (item.isCollectable() && !item.isCollected()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @return true if the level timer has expired.
+     */
+    public boolean isTimeUp() {
+        return timeRemaining <= 0;
+    }
+
+    /**
+     * Called when the player successfully completes the level.
+     * Typically, when reaching the door after collecting all required items.
+     */
+    public void triggerWin() {
+        this.levelCompleted = true;
+        this.levelFailed = false;
+        System.out.println("Level Completed!");
+    }
+
+    /**
+     * Called when the level is lost:
+     * e.g., NPC reaches door after time runs out or all items collected.
+     */
+    public void triggerLoss() {
+        this.levelCompleted = false;
+        this.levelFailed = true;
+        System.out.println("Level Failed!");
+    }
+
+    // Optional getters to allow GameEngine to check status
+    public boolean isLevelCompleted() {
+        return levelCompleted;
+    }
+
+    public boolean isLevelFailed() {
+        return levelFailed;
+    }
+
 }

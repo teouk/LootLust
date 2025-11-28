@@ -1,6 +1,9 @@
 package items;
 
 
+import entity.Entity;
+import entity.Player;
+import model.Level;
 import utils.CoinType;
 
 /**
@@ -17,8 +20,6 @@ import utils.CoinType;
 
 public class Loot extends Item {
     private float price;
-    private boolean isLevelSuff;
-    private int levelNo;
     private CoinType coinType;
 
 
@@ -26,15 +27,11 @@ public class Loot extends Item {
      * Constructs a loot item.
      *
      * @param price         value provided by the loot.
-     * @param isLevelSuff   whether the player's current level meets the requirement.
-     * @param levelNo       level needed to collect the loot.
      * @param coinType      type of currency this loot provides.
      */
-    public Loot(boolean isCollectable, String objImg, float price, boolean isLevelSuff, int levelNo, CoinType coinType) {
+    public Loot(boolean isCollectable, String objImg, float price, CoinType coinType) {
         super(isCollectable, objImg);
         this.price = price;
-        this.isLevelSuff = isLevelSuff;
-        this.levelNo = levelNo;
         this.coinType = coinType;
     }
 
@@ -50,22 +47,6 @@ public class Loot extends Item {
 
     public void setPrice(float price) {
         this.price = price;
-    }
-
-    public boolean isLevelSuff() {
-        return isLevelSuff;
-    }
-
-    public void setLevelSuff(boolean levelSuff) {
-        isLevelSuff = levelSuff;
-    }
-
-    public int getLevelNo() {
-        return levelNo;
-    }
-
-    public void setLevelNo(int levelNo) {
-        this.levelNo = levelNo;
     }
 
     public CoinType getCoinType() {
@@ -93,5 +74,17 @@ public class Loot extends Item {
     @Override
     protected String getSpritePath() {
         return getCoinType().getSpritePath();
+    }
+
+    @Override
+    public void interact(Entity entity, Level level) {
+        if (isCollected()) {
+            return;
+        }
+        if (entity instanceof Player player) {
+            player.addScore(getValue());
+        }
+        setCollected(true);
+        level.removeItem(this);
     }
 }

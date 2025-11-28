@@ -1,5 +1,7 @@
 package items;
 
+import entity.Entity;
+import model.Level;
 import utils.Colours;
 
 public class Gate extends Item {
@@ -25,6 +27,12 @@ public class Gate extends Item {
         this.open = true;
     }
 
+    public boolean isBlocking() {
+        return !isOpen(); // Correct - call the method
+    }
+
+
+
     @Override
     public String getSymbol() {
         if (open) {
@@ -43,4 +51,12 @@ public class Gate extends Item {
     protected String getSpritePath() {
         return "src/main/resources/images/items/gate.png";
     }
+
+    @Override
+    public void interact(Entity entity, Level level) {
+        // A gate itself does not react to interaction.
+        // Player and NPC movement logic should respect whether the gate is open.
+        // Bomb logic already treats gates as indestructible.
+    }
+
 }

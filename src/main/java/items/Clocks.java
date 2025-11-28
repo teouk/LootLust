@@ -1,6 +1,11 @@
 package items;
 
 
+import entity.Entity;
+import entity.NPC;
+import entity.Player;
+import model.Level;
+
 /**
  * Represents a clock power-up within the game.
  * When collected, this item will add extra time to the game timer.
@@ -57,4 +62,23 @@ public class Clocks extends Item {
     public boolean isCollectable() {
         return true;
     }
+
+    @Override
+    public void interact(Entity entity, Level level) {
+        if (isCollected()) {
+            return;
+        }
+
+        if (entity instanceof Player) {
+            // Clock benefits the player  add time
+            level.adjustTime(extraTime);
+        } else if (entity instanceof NPC) {
+            // NPC reduces player's time
+            level.adjustTime(-extraTime);
+        }
+
+        setCollected(true);
+        level.removeItem(this);
+    }
+
 }
