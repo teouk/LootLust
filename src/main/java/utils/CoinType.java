@@ -2,7 +2,7 @@ package utils;
 
 /**
  *
- * Represents the four type of loots .
+ * Represents the four type of loots.
  *
  * @author yousif ageel
  * @version 1.0

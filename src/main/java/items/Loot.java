@@ -92,6 +92,6 @@ public class Loot extends Item {
 
     @Override
     protected String getSpritePath() {
-        return coinType.getSpritePath();
+        return getCoinType().getSpritePath();
     }
 }

@@ -4,154 +4,172 @@ import items.*;
 import entity.*;
 import model.*;
 import utils.*;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.File;
 import java.io.IOException;
+import java.util.Scanner;
 
 public class LevelLoader {
+    private static final int INDEX_TYPE = 0;
+    private static final int INDEX_X = 1;
+    private static final int INDEX_Y = 2;
+
+    private static final int INDEX_DIRECTION = 3;
+    private static final int INDEX_COLOR = 3; // sometimes pos 3 is color
+    private static final int INDEX_BONUS = 3; // sometimes pos 3 is bonus
+    private static final int INDEX_COIN_TYPE = 3; // sometimes pos 3 is coin type
+    private static final int INDEX_FLOOR_THIEF_COLOR = 4;
+
     public static Level loadLevel(String levelPath) throws IOException {
-        BufferedReader reader = new BufferedReader(new FileReader(levelPath));
+        File file = new File(levelPath);
 
-        // Read dimensions (Robust check for single line or two lines)
-        String line = reader.readLine();
-        if (line == null) throw new IOException("Level file is empty");
+        try (Scanner scanner = new Scanner(file)) {
+            // Read dimensions and create the empty Level object
+            Level level = readLevelSetup(scanner);
 
-        // Split by whitespace to handle "8 6" or just "8"
+            // Fill the grid with tiles
+            readTiles(scanner, level);
+
+            // Populate the level with enemies and items
+            readEntities(scanner, level);
+            return level;
+        }
+    }
+
+    // Handles Dimensions and Time Limit
+    private static Level readLevelSetup(Scanner scanner) throws IOException {
+        if (!scanner.hasNextLine()) throw new IOException("Level file is empty");
+
+        // Read the dimensions
+        String line = scanner.nextLine();
         String[] dims = line.trim().split("\\s+");
         int width, height;
 
         if (dims.length >= 2) {
-            // Format: "8 6" (Width and Height on one line)
+            // "8 6" (Width and Height on one line)
             width = Integer.parseInt(dims[0]);
             height = Integer.parseInt(dims[1]);
         } else {
-            // Format: "8" (Width on line 1)
-            //         "6" (Height on line 2)
+            // "8" "6" (Width and Height on separate lines)
             width = Integer.parseInt(dims[0]);
 
-            String heightLine = reader.readLine();
-            if (heightLine == null) throw new IOException("Unexpected end of file while reading height");
+            if (!scanner.hasNextLine()) {
+                throw new IOException("Error while reading height");
+            }
+            String heightLine = scanner.nextLine();
             height = Integer.parseInt(heightLine.trim());
         }
 
-        // Read time limit
-        line = reader.readLine();
-        if (line == null) throw new IOException("Unexpected end of file while reading time limit");
-        int timeLimit = Integer.parseInt(line.trim());
+        // Read Time Limit
+        if (!scanner.hasNextLine()) throw new IOException("Error while reading time limit");
+        String timeLine = scanner.nextLine();
+        int timeLimit = Integer.parseInt(timeLine.trim());
 
-        Level level = new Level(width, height, timeLimit);
+        return new Level(width, height, timeLimit);
+    }
 
-        // Read tiles
-        for (int y = 0; y < height; y++) {
-            line = reader.readLine();
-            if (line == null) throw new IOException("Unexpected end of file while reading tiles at row " + y);
+    // Loops through the grid rows
+    private static void readTiles(Scanner scanner, Level level) throws IOException {
+        for (int y = 0; y < level.getHeight(); y++) {
+            if (!scanner.hasNextLine()) throw new IOException("Error while reading tiles at row " + y);
 
+            String line = scanner.nextLine();
             String[] tileStrings = line.trim().split("\\s+");
-            for (int x = 0; x < width; x++) {
+
+            for (int x = 0; x < level.getWidth(); x++) {
                 if (x < tileStrings.length) {
                     level.setTile(x, y, new Tile(tileStrings[x]));
                 } else {
-                    // Fallback for missing tile data in file
-                    level.setTile(x, y, new Tile("XXXX"));
+                    level.setTile(x, y, new Tile("XXXX")); // XXXX
                 }
             }
         }
-
-        // Read Entities and Items
-        while ((line = reader.readLine()) != null) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-
-            String[] parts = line.split("\\s+"); // Split by any whitespace
-            String type = parts[0];
-
-            try {
-                switch (type) {
-                    case "PLAYER":
-                        int px = Integer.parseInt(parts[1]);
-                        int py = Integer.parseInt(parts[2]);
-                        level.setPlayer(new Player(px, py));
-                        break;
-
-                    case "FLYING_ASSASSIN":
-                        int fax = Integer.parseInt(parts[1]);
-                        int fay = Integer.parseInt(parts[2]);
-                        Direction faDir = Direction.valueOf(parts[3]);
-                        level.addNPC(new FlyingAssassin(fax, fay, faDir));
-                        break;
-
-                    case "FLOOR_THIEF":
-                        int ftx = Integer.parseInt(parts[1]);
-                        int fty = Integer.parseInt(parts[2]);
-                        Direction ftDir = Direction.valueOf(parts[3]);
-                        Colours ftColor = Colours.valueOf(parts[4]);
-                        level.addNPC(new FloorFollowingThief(ftx, fty, ftDir, ftColor));
-                        break;
-
-                    case "SMART_THIEF":
-                        int stx = Integer.parseInt(parts[1]);
-                        int sty = Integer.parseInt(parts[2]);
-                        Direction stDir = Direction.valueOf(parts[3]);
-                        level.addNPC(new SmartThief(stx, sty, stDir));
-                        break;
-
-                    case "LOOT":
-                        int lx = Integer.parseInt(parts[1]);
-                        int ly = Integer.parseInt(parts[2]);
-                        // Ensure CoinType exists
-                        if (parts.length > 3) {
-                            try {
-                                CoinType lType = CoinType.valueOf(parts[3]);
-                                level.addItem(new Loot(lx, ly, lType));
-                            } catch (IllegalArgumentException e) {
-                                System.err.println("Unknown CoinType: " + parts[3]);
-                            }
-                        }
-                        break;
-
-                    case "CLOCK":
-                        int cx = Integer.parseInt(parts[1]);
-                        int cy = Integer.parseInt(parts[2]);
-                        int bonus = Integer.parseInt(parts[3]);
-                        level.addItem(new Clocks(cx, cy, bonus));
-                        break;
-
-                    case "GATE":
-                        int gx = Integer.parseInt(parts[1]);
-                        int gy = Integer.parseInt(parts[2]);
-                        Colours gColor = Colours.valueOf(parts[3]);
-                        level.addItem(new Gate(gx, gy, gColor));
-                        break;
-
-                    case "LEVER":
-                        int lvx = Integer.parseInt(parts[1]);
-                        int lvy = Integer.parseInt(parts[2]);
-                        Colours lColor = Colours.valueOf(parts[3]);
-                        level.addItem(new Lever(lvx, lvy, lColor));
-                        break;
-
-                    case "BOMB":
-                        int bx = Integer.parseInt(parts[1]);
-                        int by = Integer.parseInt(parts[2]);
-                        level.addItem(new Bomb(bx, by));
-                        break;
-
-                    case "DOOR":
-                        int dx = Integer.parseInt(parts[1]);
-                        int dy = Integer.parseInt(parts[2]);
-                        level.addItem(new Door(dx, dy));
-                        break;
-                }
-            } catch (Exception e) {
-                System.err.println("Error parsing line: " + line + " -> " + e.getMessage());
-            }
-        }
-        reader.close();
-        return level;
     }
 
-    public static void main(String[] args) throws IOException {
-        loadLevel("src/main/resources/levels/level2.txt");
+    // Iterates through the rest of the file
+    private static void readEntities(Scanner scanner, Level level) {
+        while (scanner.hasNextLine()) {
+            String line = scanner.nextLine().trim();
+
+            if (!line.isEmpty()) {
+                try {
+                    processEntityLine(line, level);
+                } catch (Exception e) {
+                    System.err.println("Error getting entity: " + line + " -> " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    private static void addLoot(Level level, String[] parts, int x, int y) {
+        // Ensures the line actually contains the coin type
+        if (parts.length <= INDEX_COIN_TYPE) {
+            return;
+        }
+
+        try {
+            CoinType coinType = CoinType.valueOf(parts[INDEX_COIN_TYPE]);
+            level.addItem(new Loot(x, y, coinType));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid Loot Type: " + parts[INDEX_COIN_TYPE]);
+        }
+    }
+
+    private static void processEntityLine(String line, Level level) {
+        String[] parts = line.split("\\s+");
+        String type = parts[INDEX_TYPE];
+        int x = Integer.parseInt(parts[INDEX_X]);
+        int y = Integer.parseInt(parts[INDEX_Y]);
+
+        switch (type) {
+            case "PLAYER":
+                level.setPlayer(new Player(x,y));
+                break;
+
+            case "FLYING_ASSASSIN":
+                Direction faDir = Direction.valueOf(parts[INDEX_DIRECTION]);
+                level.addNPC(new FlyingAssassin(x, y, faDir));
+                break;
+
+            case "FLOOR_THIEF":
+                Direction ftDir = Direction.valueOf(parts[INDEX_DIRECTION]);
+                Colours ftColor = Colours.valueOf(parts[INDEX_FLOOR_THIEF_COLOR]);
+                level.addNPC(new FloorFollowingThief(x, y, ftDir, ftColor));
+                break;
+
+            case "SMART_THIEF":
+                Direction stDir = Direction.valueOf(parts[INDEX_DIRECTION]);
+                level.addNPC(new SmartThief(x, y, stDir));
+                break;
+
+            case "LOOT":
+                addLoot(level, parts, x, y);
+                break;
+
+            case "CLOCK":
+                int bonus = Integer.parseInt(parts[INDEX_BONUS]);
+                level.addItem(new Clocks(x, y, bonus));
+                break;
+
+            case "GATE":
+                Colours gColor = Colours.valueOf(parts[INDEX_COLOR]);
+                level.addItem(new Gate(x, y, gColor));
+                break;
+
+            case "LEVER":
+                Colours lColor = Colours.valueOf(parts[INDEX_COLOR]);
+                level.addItem(new Lever(x, y, lColor));
+                break;
+
+            case "BOMB":
+                level.addItem(new Bomb(x, y));
+                break;
+
+            case "DOOR":
+                level.addItem(new Door(x, y));
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unknown entity type: " + type);
+        }
     }
 }

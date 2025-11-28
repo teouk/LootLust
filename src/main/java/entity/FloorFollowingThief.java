@@ -19,7 +19,7 @@ public class FloorFollowingThief extends NPC {
 
     @Override
     public void move(Level level) {
-        kill();
+
     }
 
     @Override

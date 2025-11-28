@@ -27,7 +27,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         try {
             // 1. Load Data
-            Level level = LevelLoader.loadLevel("src/main/resources/levels/level2.txt");
+            Level level = LevelLoader.loadLevel("src/main/resources/levels/level3.txt");
 
             // 2. Init MVC Components
             engine = new GameEngine(level);

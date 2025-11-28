@@ -89,6 +89,9 @@ public abstract class Item {
     }
 
     public Image getSprite() {
+        if (sprite == null) {
+            loadSprite();
+        }
         return sprite;
     }
 
@@ -107,5 +110,4 @@ public abstract class Item {
     public abstract String getSymbol();
     public abstract boolean isCollectable();
     protected abstract String getSpritePath();
-
 }
