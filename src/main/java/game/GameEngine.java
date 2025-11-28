@@ -91,7 +91,7 @@ public class GameEngine {
     }
 
     /**
-     * Delegates item logic to the Item itself via polymorphism.
+     *
      * Loot / Clocks / Bomb / Gate / Lever / Door all implement their
      * own behaviour in their interact(...) method.
      */
