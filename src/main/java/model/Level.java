@@ -1,17 +1,17 @@
 package model;
 
-import items.Item;
-import entity.NPC;
-import entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import entity.NPC;
+import entity.Player;
+import items.Item;
+
 public class Level {
 
-    private final Tile[][] tiles;
-    private final int width;
-    private final int height;
+    private static Tile[][] tiles;
+    private static int width;
+    private static int height;
     private Player player;
     private final List<NPC> npcs;
     private final List<Item> items;
@@ -31,14 +31,14 @@ public class Level {
         this.items = new ArrayList<>();
     }
 
-    public Tile getTile(int x, int y) {
+    public static Tile getTile(int x, int y) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             return tiles[y][x];
         }
         return null;
     }
 
-    public void setTile(int x, int y, Tile tile) {
+    public static void setTile(int x, int y, Tile tile) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             tiles[y][x] = tile;
         }
@@ -53,11 +53,11 @@ public class Level {
         return null;
     }
 
-    public int getWidth() {
+    public static int getWidth() {
         return width;
     }
 
-    public int getHeight() {
+    public static int getHeight() {
         return height;
     }
 
