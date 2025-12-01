@@ -30,7 +30,11 @@ public class Lever extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "src/main/resources/images/items/lever.png";
+        if (!isCollected()) {
+            return "src/main/resources/images/items/redlever.png";
+        } else {
+            return "src/main/resources/images/items/greenlever.png";
+        }
     }
 
     @Override
