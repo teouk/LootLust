@@ -4,11 +4,6 @@ import entity.Entity;
 import utils.Colours;
 import utils.Direction;
 
-/**
- * The Move Class for moving entites around the board
- * @author Femi Ajayi
- */
-
 public class Move {
 
     public Move(Entity ent){
@@ -59,10 +54,7 @@ public class Move {
                 break;
         }
         Colours[] nextColour = Level.getTile(x,y).getTileColours();
-        if (currentColour.equals(nextColour)){
-            return false;
-        }
-        return true;
+        return !currentColour.equals(nextColour);
     }
 
     private boolean isOutOfBounds(int x, int y, Direction dir){

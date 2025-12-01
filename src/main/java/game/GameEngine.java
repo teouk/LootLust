@@ -1,11 +1,12 @@
 package game;
 
-import entity.*;
-import items.*;
+import entity.NPC;
+import entity.Player;
+import items.Gate;
+import items.Item;
 import javafx.scene.input.KeyCode;
-import model.*;
-import utils.*;
-import java.util.*;
+import model.Level;
+import model.Tile;
 
 public class GameEngine {
     private long lastTickTime = 0;

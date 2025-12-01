@@ -22,11 +22,11 @@ public class Level {
 
 
     public Level(int width, int height, int timeLimit) {
-        this.width = width;
-        this.height = height;
+        Level.width = width;
+        Level.height = height;
         this.timeLimit = timeLimit;
         this.timeRemaining = timeLimit;
-        this.tiles = new Tile[height][width];
+        Level.tiles = new Tile[height][width];
         this.npcs = new ArrayList<>();
         this.items = new ArrayList<>();
     }
@@ -89,6 +89,20 @@ public class Level {
         return timeLimit;
     }
 
+    /**
+     * Makes sure the time is decremented after a second
+     */
+    public void timeUpdate(){
+        try {
+            while (timeRemaining > 0) {
+                Thread.sleep(1000);
+                timeRemaining--;
+            }
+        } catch (InterruptedException ex) {
+            ex.printStackTrace();
+        }
+    }
+
     // added a remove item method to create the interaction method in Items
     public void removeItem(Item item) {
         item.setCollected(true);
@@ -112,6 +126,7 @@ public class Level {
 
     //for gameEngine
     public int getTimeRemaining() {
+        timeUpdate();
         return timeRemaining;
     }
 
