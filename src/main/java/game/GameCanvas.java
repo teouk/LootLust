@@ -38,7 +38,7 @@ public class GameCanvas {
 
                 // Drawing all 4 tiles (Top, Right, Bottom, Left)
                 // Top half
-                gc.setStroke(Color.LIGHTGRAY);
+                gc.setStroke(Color.DARKGRAY);
                 gc.setLineWidth(1);
                 gc.setFill(colours[0].toFXColor());
                 gc.fillRect(px, py, half, half);
@@ -61,7 +61,7 @@ public class GameCanvas {
 
                 //Borders
                 gc.setStroke(Color.BLACK);
-                gc.setLineWidth(1);
+                gc.setLineWidth(4);
                 gc.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
             }
         }
