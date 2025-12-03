@@ -12,7 +12,7 @@ public class GameEngine {
     private long lastTickTime = 0;
     private static final long NPC_MOVE_INTERVAL = 500_000_000;
 
-    private Level level;
+    private final Level level;
     private GameState state;
 
     public enum GameState {
@@ -47,6 +47,7 @@ public class GameEngine {
         for (NPC npc : level.getNPCs()) {
             if (npc.isAlive()) {
                 npc.move(level);
+                collectItemAt(npc.getX(), npc.getY());
             }
         }
     }
