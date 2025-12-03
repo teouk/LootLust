@@ -2,6 +2,7 @@ package game;
 
 import entity.NPC;
 import entity.Player;
+import entity.SmartThief;
 import items.Gate;
 import items.Item;
 import javafx.scene.input.KeyCode;
@@ -46,6 +47,8 @@ public class GameEngine {
         for (NPC npc : level.getNPCs()) {
             if (npc.isAlive()) {
                 npc.move(level);
+            }
+            if (npc instanceof SmartThief) {
                 collectItemAt(npc.getX(), npc.getY());
             }
         }
