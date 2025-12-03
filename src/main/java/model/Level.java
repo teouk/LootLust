@@ -9,9 +9,9 @@ import items.Item;
 
 public class Level {
 
-    private static Tile[][] tiles;
-    private static int width;
-    private static int height;
+    private Tile[][] tiles;
+    private int width;
+    private int height;
     private Player player;
     private final List<NPC> npcs;
     private final List<Item> items;
@@ -22,23 +22,23 @@ public class Level {
 
 
     public Level(int width, int height, int timeLimit) {
-        Level.width = width;
-        Level.height = height;
+        this.width = width;
+        this.height = height;
         this.timeLimit = timeLimit;
         this.timeRemaining = timeLimit;
-        Level.tiles = new Tile[height][width];
+        this.tiles = new Tile[height][width];
         this.npcs = new ArrayList<>();
         this.items = new ArrayList<>();
     }
 
-    public static Tile getTile(int x, int y) {
+    public Tile getTile(int x, int y) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             return tiles[y][x];
         }
         return null;
     }
 
-    public static void setTile(int x, int y, Tile tile) {
+    public void setTile(int x, int y, Tile tile) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             tiles[y][x] = tile;
         }
@@ -53,11 +53,11 @@ public class Level {
         return null;
     }
 
-    public static int getWidth() {
+    public int getWidth() {
         return width;
     }
 
-    public static int getHeight() {
+    public int getHeight() {
         return height;
     }
 

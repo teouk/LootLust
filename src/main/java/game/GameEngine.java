@@ -71,14 +71,14 @@ public class GameEngine {
 
             Tile targetTile = level.getTile(nextX, nextY);
 
-            // 2. Check for blocking gate on this tile
+            // Check for a blocking gate on this tile
             Item itemOnTile = level.getItemAt(nextX, nextY);
             if (itemOnTile instanceof Gate gate && gate.isBlocking()) {
                 // Closed gate blocks movement entirely – cannot move onto or past it
                 return;
             }
 
-            // 3. Check Color Match (The core mechanic)
+            // Check Colour Match (The core mechanic)
             if (currentTile.isMutualColour(targetTile)) {
                 // Found a valid jump! Update player position.
                 player.setX(nextX);

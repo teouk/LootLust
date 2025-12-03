@@ -48,7 +48,7 @@ public class Main extends Application {
                 draw();
             });
 
-            // 5. Game Loop
+            // Game Loop
             AnimationTimer timer = new AnimationTimer() {
                 @Override
                 public void handle(long now) {
