@@ -8,15 +8,17 @@ import utils.Direction;
 /**
  * FloorFollowingThief NPC that moves by following the coloured
  * floor tiles that match its assigned colour.
- *
+ * @author Rhys
  * Always tries to follow the left most path
  */
 public class FloorFollowingThief extends NPC {
 
+    public static final String FLOOR_FOLLOWING_THIEF_SPRITE_PATH =
+            "src/main/resources/images/enemies/Floor_Following_Thief_Down.png";
     private Colours followColour;
 
     /**
-     * Creates a new floorfollowingtheif
+     * Creates a new floor following thief.
      * @param x Starting x position
      * @param y starting y position
      * @param directions initial facing direction
@@ -43,20 +45,20 @@ public class FloorFollowingThief extends NPC {
         Direction back = direction.opposite();
 
         //if it can move try move left first
-        if(canMoveInto(level, left)) {
+        if (canMoveInto(level, left)) {
             direction = left;
             step(direction);
             return;
         }
 
         //if it can move then try straight next
-        if(canMoveInto(level, direction)) {
+        if (canMoveInto(level, direction)) {
             step(direction);
             return;
         }
 
         //if it can move then try right next
-        if(canMoveInto(level, right)) {
+        if (canMoveInto(level, right)) {
             direction = right;
             step(direction);
             return;
@@ -68,7 +70,7 @@ public class FloorFollowingThief extends NPC {
     }
 
     /**
-     * Checks if the theif can move into the tile in the given direction
+     * Checks if the thief can move into the tile in the given direction.
      *
      * @param level current level
      * @param dir direction to check
@@ -79,8 +81,12 @@ public class FloorFollowingThief extends NPC {
         int ny = y + dir.getDy();
 
         // bounds check
-        if (nx < 0 || nx >= level.getWidth()) return false;
-        if (ny < 0 || ny >= level.getHeight()) return false;
+        if (nx < 0 || nx >= level.getWidth()) {
+            return false;
+        }
+        if (ny < 0 || ny >= level.getHeight()) {
+            return false;
+        }
 
         //only move if the tile colour matches
         Tile tile = level.getTile(nx, ny);
@@ -88,7 +94,7 @@ public class FloorFollowingThief extends NPC {
     }
 
     /**
-     * Moves the NPC by one tile in the provided direction
+     * Moves the NPC by one tile in the provided direction.
      * @param dir movement direction
      */
     private void step(Direction dir) {
@@ -103,6 +109,6 @@ public class FloorFollowingThief extends NPC {
 
     @Override
     public String getSpritePath() {
-        return "src/main/resources/images/enemies/Floor_Following_Thief_Down.png";
+        return FLOOR_FOLLOWING_THIEF_SPRITE_PATH;
     }
 }
