@@ -92,7 +92,7 @@ public class Level {
     /**
      * Makes sure the time is decremented after a second
      */
-    public void timeUpdate(){
+    public void timeStart(){
         try {
             while (timeRemaining > 0) {
                 Thread.sleep(1000);
@@ -126,7 +126,6 @@ public class Level {
 
     //for gameEngine
     public int getTimeRemaining() {
-        timeUpdate();
         return timeRemaining;
     }
 

@@ -22,6 +22,7 @@ public class GameEngine {
     public GameEngine(Level level) {
         this.level = level;
         this.state = GameState.PLAYING;
+        level.timeStart();
     }
 
     public void handleInput(KeyCode code) {
