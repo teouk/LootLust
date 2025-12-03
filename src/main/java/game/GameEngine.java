@@ -1,5 +1,6 @@
 package game;
 
+import entity.Entity;
 import entity.NPC;
 import entity.Player;
 import entity.SmartThief;
@@ -49,7 +50,7 @@ public class GameEngine {
                 npc.move(level);
             }
             if (npc instanceof SmartThief) {
-                collectItemAt(npc.getX(), npc.getY());
+                collectItemAt(npc.getX(), npc.getY(), npc);
             }
         }
     }
@@ -88,7 +89,7 @@ public class GameEngine {
                 player.setY(nextY);
 
                 // Handle Item interaction on the new tile
-                collectItemAt(nextX, nextY);
+                collectItemAt(nextX, nextY, player);
                 return;
             }
             // else: colours don't match, keep scanning further in this direction
@@ -100,15 +101,14 @@ public class GameEngine {
      * Loot / Clocks / Bomb / Gate / Lever / Door all implement their
      * own behaviour in their interact(...) method.
      */
-    private void collectItemAt(int x, int y) {
+    private void collectItemAt(int x, int y, Entity entity) {
         Item item = level.getItemAt(x, y);
         if (item == null) {
             return;
         }
 
         // Let the item decide what happens (score, time, gates, bombs, doors, etc.)
-        Player player = level.getPlayer();
-        item.interact(player, level);
+        item.interact(entity, level);
 
         // Update GameEngine state based on Level flags (set by Door, etc.)
         if (level.isLevelCompleted()) {

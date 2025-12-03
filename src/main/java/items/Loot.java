@@ -88,8 +88,7 @@ public class Loot extends Item {
             System.out.println("Player collected loot! Score: " + player.getScore());
             setCollected(true);
             level.removeItem(this);
-        }
-        if (entity instanceof SmartThief) {
+        } else if (entity instanceof SmartThief) {
             System.out.println("Thief stole the loot!");
             setCollected(true);
             level.removeItem(this);
