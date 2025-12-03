@@ -72,9 +72,13 @@ public class Clocks extends Item {
         if (entity instanceof Player) {
             // Clock benefits the player adds time
             level.adjustTime(extraTime);
+            setCollected(true);
+            level.removeItem(this);
         } else if (entity instanceof NPC) {
             // NPC reduces player's time
             level.adjustTime(-extraTime);
+            setCollected(true);
+            level.removeItem(this);
         }
 
         setCollected(true);

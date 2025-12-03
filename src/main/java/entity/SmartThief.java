@@ -149,7 +149,9 @@ public class SmartThief extends NPC {
     private boolean isRemainingTarget(Level level) {
         for (Item item : level.getItems()) {
             if (item.isCollectable() && !item.isCollected()) {
-                if (item instanceof Loot || item instanceof Lever) {
+                if (item instanceof Loot
+                        || item instanceof Lever
+                        || item instanceof Clocks) {
                     return true;
                 }
             }
@@ -185,7 +187,7 @@ public class SmartThief extends NPC {
             return false;
         }
         if (validLoot) {
-            return item instanceof Loot || item instanceof Lever;
+            return item instanceof Loot || item instanceof Lever || item instanceof Clocks;
         }
         return item instanceof Door;
     }
