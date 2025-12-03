@@ -22,7 +22,6 @@ public class GameEngine {
     public GameEngine(Level level) {
         this.level = level;
         this.state = GameState.PLAYING;
-        level.timeStart();
     }
 
     public void handleInput(KeyCode code) {
@@ -122,6 +121,10 @@ public class GameEngine {
                 state = GameState.LOST;
                 System.out.println("GAME OVER - Caught by " + npc.getEntityType());
             }
+        }
+        if (level.isTimeUp()){
+            state = GameState.LOST;
+            System.out.println("GAME OVER - Time ran out");
         }
     }
 
