@@ -11,6 +11,7 @@ package utils;
 public enum CoinType {
     CENT("¢", 1, "src/main/resources/images/items/cent.png"),
     COIN("$", 5, "src/main/resources/images/items/coin.png"),
+    RUBY("R", 7, "src/main/resources/images/items/ruby.png"),
     GOLD("G", 10, "src/main/resources/images/items/gold.png"),
     DIAMOND("D", 15, "src/main/resources/images/items/diamond.png"),;
 
