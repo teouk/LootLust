@@ -176,6 +176,7 @@ public class Level {
         return levelCompleted;
     }
 
+    //
     public boolean isLevelFailed() {
         return levelFailed;
     }
