@@ -1,8 +1,9 @@
 package model;
 
+import java.util.ArrayList;
+
 import javafx.scene.paint.Color;
 import utils.Colours;
-import java.util.ArrayList;
 
 public class Tile {
     private int x;
@@ -53,7 +54,7 @@ public class Tile {
     }
 
     public int getY() {
-        return y;
+        return y;  
     }
 
     public Colours[] getTileColours() {

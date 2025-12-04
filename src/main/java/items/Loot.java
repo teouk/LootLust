@@ -2,7 +2,9 @@ package items;
 
 
 import entity.Entity;
+import entity.NPC;
 import entity.Player;
+import entity.SmartThief;
 import model.Level;
 import utils.CoinType;
 
@@ -83,8 +85,13 @@ public class Loot extends Item {
         }
         if (entity instanceof Player player) {
             player.addScore(getValue());
+            System.out.println("Player collected loot! Score: " + player.getScore());
+            setCollected(true);
+            level.removeItem(this);
+        } else if (entity instanceof SmartThief) {
+            System.out.println("Thief stole the loot!");
+            setCollected(true);
+            level.removeItem(this);
         }
-        setCollected(true);
-        level.removeItem(this);
     }
 }

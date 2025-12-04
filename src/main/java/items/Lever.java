@@ -2,6 +2,7 @@ package items;
 
 import entity.Entity;
 import entity.Player;
+import entity.SmartThief;
 import model.Level;
 import utils.Colours;
 
@@ -30,7 +31,11 @@ public class Lever extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "src/main/resources/images/items/lever.png";
+        if (!isCollected()) {
+            return "src/main/resources/images/items/redlever.png";
+        } else {
+            return "src/main/resources/images/items/greenlever.png";
+        }
     }
 
     @Override
@@ -41,7 +46,7 @@ public class Lever extends Item {
         }
 
         // Only the PLAYER activating the lever should remove gates
-        if (entity instanceof Player) {
+        if (entity instanceof Player || entity instanceof SmartThief) {
             // Remove all gates with the same colour as this lever
             for (Item item : new java.util.ArrayList<>(level.getItems())) {
                 if (item instanceof Gate gate && gate.getColour() == colours) {

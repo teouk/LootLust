@@ -1,17 +1,17 @@
 package model;
 
-import items.Item;
-import entity.NPC;
-import entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import entity.NPC;
+import entity.Player;
+import items.Item;
+
 public class Level {
 
-    private final Tile[][] tiles;
-    private final int width;
-    private final int height;
+    private Tile[][] tiles;
+    private int width;
+    private int height;
     private Player player;
     private final List<NPC> npcs;
     private final List<Item> items;
@@ -87,6 +87,20 @@ public class Level {
 
     public int getTimeLimit() {
         return timeLimit;
+    }
+
+    /**
+     * Makes sure the time is decremented after a second
+     */
+    public void timeStart(){
+        try {
+            while (timeRemaining > 0) {
+                Thread.sleep(1000);
+                timeRemaining--;
+            }
+        } catch (InterruptedException ex) {
+            ex.printStackTrace();
+        }
     }
 
     // added a remove item method to create the interaction method in Items

@@ -27,13 +27,10 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         try {
             // 1. Load Data
-            Level level = LevelLoader.loadLevel("src/main/resources/levels/ItemTesting.txt");
-
-            // 2. Init MVC Components
+            Level level = LevelLoader.loadLevel("src/main/resources/levels/level3.txt");
             engine = new GameEngine(level);
             gameCanvas = new GameCanvas();
 
-            // 3. Setup UI
             canvas = new Canvas(
                     level.getWidth() * TILE_SIZE,
                     level.getHeight() * TILE_SIZE
@@ -41,14 +38,11 @@ public class Main extends Application {
             StackPane root = new StackPane(canvas);
             Scene scene = new Scene(root);
 
-            // 4. Input Handling
             scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                 engine.handleInput(event.getCode());
-                // Optional: Draw immediately for responsiveness
                 draw();
             });
 
-            // 5. Game Loop
             AnimationTimer timer = new AnimationTimer() {
                 @Override
                 public void handle(long now) {

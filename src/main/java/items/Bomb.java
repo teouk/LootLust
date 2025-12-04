@@ -4,8 +4,6 @@ package items;
 import entity.Entity;
 import model.Level;
 import model.Tile;
-import entity.Player;
-import entity.NPC;
 
 
 /**
@@ -13,7 +11,7 @@ import entity.NPC;
  * The explosion may affect objects within a certain radius.
  * The bomb may also require downtime (tick time) before exploding.
  *
- *@author yousif ageel
+ * @author yousif ageel
  * @version 1.0
  */
 public class Bomb extends Item {
@@ -42,7 +40,7 @@ public class Bomb extends Item {
     /**
      * Simulates the bomb explosion by updating the image.
      * <p>Note: This method only updates visuals.
-     * @param objImg new image representing the explosion state.
+     * @param objImg a new image representing the explosion state.
      */
     public void explode(String objImg){
         setObjImg(objImg);

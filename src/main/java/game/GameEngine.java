@@ -1,17 +1,20 @@
 package game;
 
-import entity.*;
-import items.*;
+import entity.Entity;
+import entity.NPC;
+import entity.Player;
+import entity.SmartThief;
+import items.Gate;
+import items.Item;
 import javafx.scene.input.KeyCode;
-import model.*;
-import utils.*;
-import java.util.*;
+import model.Level;
+import model.Tile;
 
 public class GameEngine {
     private long lastTickTime = 0;
     private static final long NPC_MOVE_INTERVAL = 500_000_000;
 
-    private Level level;
+    private final Level level;
     private GameState state;
 
     public enum GameState {
@@ -46,6 +49,9 @@ public class GameEngine {
             if (npc.isAlive()) {
                 npc.move(level);
             }
+            if (npc instanceof SmartThief) {
+                collectItemAt(npc.getX(), npc.getY(), npc);
+            }
         }
     }
 
@@ -69,21 +75,21 @@ public class GameEngine {
 
             Tile targetTile = level.getTile(nextX, nextY);
 
-            // 2. Check for blocking gate on this tile
+            // Check for a blocking gate on this tile
             Item itemOnTile = level.getItemAt(nextX, nextY);
             if (itemOnTile instanceof Gate gate && gate.isBlocking()) {
                 // Closed gate blocks movement entirely – cannot move onto or past it
                 return;
             }
 
-            // 3. Check Color Match (The core mechanic)
+            // Check Colour Match (The core mechanic)
             if (currentTile.isMutualColour(targetTile)) {
                 // Found a valid jump! Update player position.
                 player.setX(nextX);
                 player.setY(nextY);
 
                 // Handle Item interaction on the new tile
-                collectItemAt(nextX, nextY);
+                collectItemAt(nextX, nextY, player);
                 return;
             }
             // else: colours don't match, keep scanning further in this direction
@@ -95,15 +101,14 @@ public class GameEngine {
      * Loot / Clocks / Bomb / Gate / Lever / Door all implement their
      * own behaviour in their interact(...) method.
      */
-    private void collectItemAt(int x, int y) {
+    private void collectItemAt(int x, int y, Entity entity) {
         Item item = level.getItemAt(x, y);
         if (item == null) {
             return;
         }
 
         // Let the item decide what happens (score, time, gates, bombs, doors, etc.)
-        Player player = level.getPlayer();
-        item.interact(player, level);
+        item.interact(entity, level);
 
         // Update GameEngine state based on Level flags (set by Door, etc.)
         if (level.isLevelCompleted()) {
@@ -120,6 +125,10 @@ public class GameEngine {
                 state = GameState.LOST;
                 System.out.println("GAME OVER - Caught by " + npc.getEntityType());
             }
+        }
+        if (level.isTimeUp()){
+            state = GameState.LOST;
+            System.out.println("GAME OVER - Time ran out");
         }
     }
 
