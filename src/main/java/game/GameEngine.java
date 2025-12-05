@@ -150,7 +150,6 @@ public class GameEngine {
     }
 
     private void updateBombs() {
-        // We iterate over a copy to avoid ConcurrentModificationException
         for (Item item : new java.util.ArrayList<>(level.getItems())) {
             if (item instanceof Bomb bomb) {
                 bomb.tick(level);

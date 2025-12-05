@@ -151,12 +151,12 @@ public class LevelLoader {
                 break;
 
             case "GATE":
-                Colours gColor = Colours.valueOf(parts[INDEX_COLOR]);
+                Colours gColor = Colours.fromChar(parts[INDEX_COLOR].charAt(0));
                 level.addItem(new Gate(x, y, gColor));
                 break;
 
             case "LEVER":
-                Colours lColor = Colours.valueOf(parts[INDEX_COLOR]);
+                Colours lColor = Colours.fromChar(parts[INDEX_COLOR].charAt(0));
                 level.addItem(new Lever(x, y, lColor));
                 break;
 

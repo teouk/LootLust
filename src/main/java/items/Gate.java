@@ -49,8 +49,20 @@ public class Gate extends Item {
 
     @Override
     protected String getSpritePath() {
-        return "src/main/resources/images/items/gate.png";
+        String base = "src/main/resources/images/items/";
+
+        // Only RED or GREEN are expected for gates
+        if (colour == Colours.RED) {
+            return base + "redgate.png";
+        } else if (colour == Colours.GREEN) {
+            return base + "greenGate.png";
+        }
+
+        // in case other colours slip in
+        return base + "gate_red.png";
     }
+
+
 
     @Override
     public void interact(Entity entity, Level level) {
