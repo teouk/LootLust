@@ -90,7 +90,8 @@ public class Main extends Application {
         HBox newProfileBox = createNewProfileBox(profileSelector);
         VBox buttonsBox = createMenuButtons(profileSelector);
 
-        root.getChildren().addAll(title, profileSelector, newProfileBox, buttonsBox);
+        root.getChildren().addAll(title, profileSelector,
+                newProfileBox, buttonsBox);
         Scene scene = new Scene(root, 800, 600);
         primaryStage.setScene(scene);
     }
@@ -143,7 +144,9 @@ public class Main extends Application {
 
         Button newGameBtn = createStyledButton("NEW GAME");
         newGameBtn.setOnAction(e -> {
-            if (selectProfile(profileSelector)) startGame(0);
+            if (selectProfile(profileSelector)) {
+                startGame(0);
+            }
         });
 
         Button loadGameBtn = createStyledButton("LOAD GAME");
@@ -170,8 +173,8 @@ public class Main extends Application {
      */
     private Button createStyledButton(String text) {
         Button btn = new Button(text);
-        btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; " +
-                "-fx-font-size: 14px; -fx-font-weight: bold;");
+        btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; "
+                + "-fx-font-size: 14px; -fx-font-weight: bold;");
         btn.setPrefWidth(150);
         btn.setPrefHeight(40);
         return btn;
@@ -254,8 +257,8 @@ public class Main extends Application {
         message.setStroke(Color.BLACK);
         message.setStrokeWidth(2);
 
-        Text scoreText = new Text("Final Score: " +
-                engine.getLevel().getPlayer().getScore());
+        Text scoreText = new Text("Final Score: "
+                + engine.getLevel().getPlayer().getScore());
         scoreText.setFont(Font.font("Arial", 30));
         scoreText.setFill(Color.WHITE);
 
@@ -301,8 +304,8 @@ public class Main extends Application {
     private void initializeGameEngine() throws IOException {
         Level level = LevelLoader.loadLevel(LEVEL_FILES[currentLevelIndex]);
         engine = new GameEngine(level);
-        canvas = new Canvas(level.getWidth() *
-                TILE_SIZE, level.getHeight() * TILE_SIZE);
+        canvas = new Canvas(level.getWidth()
+                * TILE_SIZE, level.getHeight() * TILE_SIZE);
     }
 
     /**
@@ -338,12 +341,12 @@ public class Main extends Application {
         hud.setStyle("-fx-background-color: #34495e;");
         hud.setAlignment(Pos.CENTER);
 
-        Label nameLabel = new Label("Player: " +
-                currentPlayerProfile.getPlayerName());
+        Label nameLabel = new Label("Player: "
+                + currentPlayerProfile.getPlayerName());
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
-        Label levelLabel = new Label("Level: " + (currentLevelIndex + 1));
-
+        Label levelLabel = new Label("Level: "
+                + (currentLevelIndex + 1));
         styleLabel(nameLabel);
         styleLabel(scoreLabel);
         styleLabel(timeLabel);
@@ -358,11 +361,10 @@ public class Main extends Application {
      */
     private void updateHUD() {
         if (engine != null && engine.getLevel() != null) {
-            scoreLabel.setText("Score: " +
-                    engine.getLevel().getPlayer().getScore());
-            timeLabel.setText("Time: " +
-                    (int) engine.getTimeRemaining());
-
+            scoreLabel.setText("Score: "
+                    + engine.getLevel().getPlayer().getScore());
+            timeLabel.setText("Time: "
+                    + (int) engine.getTimeRemaining());
             if (engine.getTimeRemaining() <= 10) {
                 timeLabel.setTextFill(Color.RED);
             } else {
