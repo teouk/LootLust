@@ -2,75 +2,315 @@ package game;
 
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyEvent;
 import model.Level;
+import player.PlayerProfile;
+import player.PlayerProfileManager;
 
 import java.io.IOException;
-
+import java.util.List;
 /**
  * Main Application
  */
 public class Main extends Application {
 
     private static final int TILE_SIZE = 60;
+    private static final String[] LEVEL_FILES = {
+            "src/main/resources/levels/level1.txt",
+            "src/main/resources/levels/level2.txt",
+            "src/main/resources/levels/level3.txt",
+            "src/main/resources/levels/ItemTesting.txt"
+    };
+
+    private Stage primaryStage;
+    private PlayerProfileManager playerProfileManager;
+    private PlayerProfile currentPlayerProfile;
 
     private GameEngine engine;
     private GameCanvas gameCanvas;
     private Canvas canvas;
+    private AnimationTimer gameLoop;
+
+    private Label scoreLabel;
+    private Label timeLabel;
+    private Label levelLabel;
+    private int currentLevelIndex = 0;
+    private StackPane gameStack; // Store to pass to checkGameState
 
     @Override
     public void start(Stage primaryStage) {
-        try {
-            // 1. Load Data
-            Level level = LevelLoader.loadLevel("src/main/resources/levels/level1.txt");
-            engine = new GameEngine(level);
-            gameCanvas = new GameCanvas();
+        this.primaryStage = primaryStage;
+        this.playerProfileManager = new PlayerProfileManager();
+        this.gameCanvas = new GameCanvas();
 
-            canvas = new Canvas(
-                    level.getWidth() * TILE_SIZE,
-                    level.getHeight() * TILE_SIZE
-            );
-            StackPane root = new StackPane(canvas);
-            Scene scene = new Scene(root);
+        primaryStage.setTitle("Jewel Chase");
+        showMainMenu();
+        primaryStage.show();
+    }
 
-            scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                engine.handleInput(event.getCode());
-                draw();
-            });
+    private void showMainMenu() {
+        VBox root = new VBox(20);
+        root.setPadding(new Insets(50));
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: #2c3e50;");
 
-            AnimationTimer timer = new AnimationTimer() {
-                @Override
-                public void handle(long now) {
-                    engine.tick(now);
-                    draw();
-                }
-            };
-            timer.start();
+        Text title = createTitle();
 
-            primaryStage.setTitle("Jewel Chase");
-            primaryStage.setScene(scene);
-            primaryStage.show();
+        ComboBox<String> profileSelector = new ComboBox<>();
+        refreshProfileList(profileSelector);
+        profileSelector.setPromptText("Select Profile");
 
-            draw(); // Initial draw
+        HBox newProfileBox = createNewProfileBox(profileSelector);
+        VBox buttonsBox = createMenuButtons(profileSelector);
 
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.err.println("Failed to load level: " + e.getMessage());
+        root.getChildren().addAll(title, profileSelector, newProfileBox, buttonsBox);
+        Scene scene = new Scene(root, 800, 600);
+        primaryStage.setScene(scene);
+    }
+
+    private Text createTitle() {
+        Text title = new Text("JEWEL CHASE");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 40));
+        title.setFill(Color.GOLD);
+        return title;
+    }
+
+    private HBox createNewProfileBox(ComboBox<String> profileSelector) {
+        HBox box = new HBox(10);
+        box.setAlignment(Pos.CENTER);
+        TextField nameInput = new TextField();
+        nameInput.setPromptText("Enter new name");
+
+        Button createProfileBtn = new Button("Create");
+        createProfileBtn.setOnAction(e -> {
+            String name = nameInput.getText().trim();
+            if (!name.isEmpty()) {
+                playerProfileManager.addProfile(name, name);
+                refreshProfileList(profileSelector);
+                profileSelector.setValue(name);
+                nameInput.clear();
+            }
+        });
+        box.getChildren().addAll(nameInput, createProfileBtn);
+        return box;
+    }
+
+    private VBox createMenuButtons(ComboBox<String> profileSelector) {
+        VBox box = new VBox(15);
+        box.setAlignment(Pos.CENTER);
+
+        Button newGameBtn = createStyledButton("NEW GAME");
+        newGameBtn.setOnAction(e -> {
+            if (selectProfile(profileSelector)) startGame(0);
+        });
+
+        Button loadGameBtn = createStyledButton("LOAD GAME");
+        loadGameBtn.setOnAction(e -> {
+            if (selectProfile(profileSelector)) {
+                int levelToLoad = Math.min(currentPlayerProfile.getHighestLevel(), LEVEL_FILES.length - 1);
+                startGame(levelToLoad);
+            }
+        });
+
+        Button exitBtn = createStyledButton("EXIT");
+        exitBtn.setOnAction(e -> primaryStage.close());
+
+        box.getChildren().addAll(newGameBtn, loadGameBtn, exitBtn);
+        return box;
+    }
+
+    private Button createStyledButton(String text) {
+        Button btn = new Button(text);
+        btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; " +
+                "-fx-font-size: 14px; -fx-font-weight: bold;");
+        btn.setPrefWidth(150);
+        btn.setPrefHeight(40);
+        return btn;
+    }
+
+    private void styleLabel(Label lbl) {
+        lbl.setTextFill(Color.WHITE);
+        lbl.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
+    }
+
+    private void refreshProfileList(ComboBox<String> box) {
+        box.getItems().clear();
+        List<PlayerProfile> profiles = playerProfileManager.listProfiles();
+        for (PlayerProfile p : profiles) {
+            box.getItems().add(p.getPlayerName());
         }
     }
 
-    /**
-     * Delegates drawing to the GameCanvas
-     */
-    private void draw() {
+    private boolean selectProfile(ComboBox<String> box) {
+        String selectedName = box.getValue();
+        if (selectedName == null) {
+            new Alert(Alert.AlertType.WARNING, "Please select a profile first!").show();
+            return false;
+        }
+        currentPlayerProfile = playerProfileManager.selectProfile(selectedName);
+        return currentPlayerProfile != null;
+    }
+
+    private HBox createOverlayButtons(boolean won) {
+        HBox buttons = new HBox(15);
+        buttons.setAlignment(Pos.CENTER);
+
+        if (won && currentLevelIndex < LEVEL_FILES.length - 1) {
+            Button nextLevelBtn = createStyledButton("Next Level");
+            nextLevelBtn.setOnAction(e -> startGame(currentLevelIndex + 1));
+            buttons.getChildren().add(nextLevelBtn);
+        }
+
+        Button restartBtn = createStyledButton("Restart Level");
+        restartBtn.setOnAction(e -> startGame(currentLevelIndex));
+
+        Button menuBtn = createStyledButton("Main Menu");
+        menuBtn.setOnAction(e -> showMainMenu());
+
+        buttons.getChildren().addAll(restartBtn, menuBtn);
+        return buttons;
+    }
+
+    private void showGameOverOverlay(boolean won) {
+        VBox overlay = new VBox(20);
+        overlay.setAlignment(Pos.CENTER);
+        overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+
+        Text message = new Text(won ? "YOU WON!" : "YOU LOST!");
+        message.setFont(Font.font("Verdana", FontWeight.BOLD, 50));
+        message.setFill(won ? Color.LIMEGREEN : Color.RED);
+        message.setStroke(Color.BLACK);
+        message.setStrokeWidth(2);
+
+        Text scoreText = new Text("Final Score: " + engine.getLevel().getPlayer().getScore());
+        scoreText.setFont(Font.font("Arial", 30));
+        scoreText.setFill(Color.WHITE);
+
+        HBox buttons = createOverlayButtons(won);
+        overlay.getChildren().addAll(message, scoreText, buttons);
+        gameStack.getChildren().add(overlay);
+    }
+
+    private void startGame(int levelIndex) {
+        if (levelIndex < 0 || levelIndex >= LEVEL_FILES.length) {
+            System.out.println("Level does not exist!");
+            return;
+        }
+        currentLevelIndex = levelIndex;
+
+        try {
+            initializeGameEngine();
+            Scene scene = createGameScene();
+            setupGameLoop(scene);
+
+            primaryStage.setScene(scene);
+            primaryStage.centerOnScreen();
+
+        } catch (IOException e) {
+            e.fillInStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Failed to load level").show();
+        }
+    }
+
+    private void initializeGameEngine() throws IOException {
+        Level level = LevelLoader.loadLevel(LEVEL_FILES[currentLevelIndex]);
+        engine = new GameEngine(level);
+        canvas = new Canvas(level.getWidth() * TILE_SIZE, level.getHeight() * TILE_SIZE);
+    }
+
+    private void render() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        // The render method in GameCanvas handles clearing the screen and drawing everything
         gameCanvas.render(gc, engine);
+    }
+
+    private Scene createGameScene() {
+        BorderPane gameRoot = new BorderPane();
+        gameRoot.setTop(createHUD());
+
+        gameStack = new StackPane();
+        gameStack.getChildren().add(canvas);
+        gameRoot.setCenter(gameStack);
+
+        return new Scene(gameRoot);
+    }
+
+    private HBox createHUD() {
+        HBox hud = new HBox(30);
+        hud.setPadding(new Insets(10));
+        hud.setStyle("-fx-background-color: #34495e;");
+        hud.setAlignment(Pos.CENTER);
+
+        Label nameLabel = new Label("Player: " + currentPlayerProfile.getPlayerName());
+        scoreLabel = new Label("Score: 0");
+        timeLabel = new Label("Time: 0");
+        levelLabel = new Label("Level: " + (currentLevelIndex + 1));
+
+        styleLabel(nameLabel);
+        styleLabel(scoreLabel);
+        styleLabel(timeLabel);
+        styleLabel(levelLabel);
+
+        hud.getChildren().addAll(nameLabel, scoreLabel, timeLabel, levelLabel);
+        return hud;
+    }
+
+    private void updateHUD() {
+        if (engine != null && engine.getLevel() != null) {
+            scoreLabel.setText("Score: " + engine.getLevel().getPlayer().getScore());
+            timeLabel.setText("Time: " + (int) engine.getTimeRemaining());
+
+            if (engine.getTimeRemaining() <= 10) {
+                timeLabel.setTextFill(Color.RED);
+            } else {
+                timeLabel.setTextFill(Color.WHITE);
+            }
+        }
+    }
+
+    private void setupGameLoop(Scene scene) {
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> engine.handleInput(event.getCode()));
+
+        gameLoop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                engine.tick(now);
+                render();
+                updateHUD();
+                checkGameState();
+            }
+        };
+        gameLoop.start();
+    }
+
+    private void checkGameState() {
+        GameEngine.GameState state = engine.getState();
+        if (state == GameEngine.GameState.WON) {
+            gameLoop.stop();
+            currentPlayerProfile.updateHighestLevel(currentLevelIndex + 1);
+            showGameOverOverlay(true);
+        } else if (state == GameEngine.GameState.LOST) {
+            gameLoop.stop();
+            showGameOverOverlay(false);
+        }
     }
 
     public static void main(String[] args) {

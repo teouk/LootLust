@@ -21,15 +21,15 @@ public class PlayerProfile {
     }
 
     public String getPlayerID() {
-        return null;
+        return playerID;
     }
 
     public String getPlayerName() {
-        return null;
+        return playerName;
     }
 
     public int getHighestLevel() {
-        return 0;
+        return highestLevel;
     }
 
     //Update highest level if current level higher.
