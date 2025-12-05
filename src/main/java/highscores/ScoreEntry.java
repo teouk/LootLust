@@ -5,19 +5,28 @@ package highscores;
  * 
  * @author Riordan Williams
  */
-public class ScoreEntry {
-/* to be implemented */
-    private String playerName;
-    private int score;
+public class ScoreEntry implements Comparable<ScoreEntry> {
+
+    private final String playerName;
+    private final int score;
 
     public ScoreEntry(String playerName, int score) {
+        this.playerName = playerName;
+        this.score = score;
     }
 
     public String getPlayerName() {
-        return null;
+        return playerName;
     }
 
     public int getScore() {
-        return 0;
+        return score;
+    }
+
+    // Compare by score (highest first)
+    @Override
+    public int compareTo(ScoreEntry other) {
+        return Integer.compare(other.score, this.score);
     }
 }
+
