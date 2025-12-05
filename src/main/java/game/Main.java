@@ -41,6 +41,8 @@ public class Main extends Application {
             "src/main/resources/levels/level3.txt",
             "src/main/resources/levels/ItemTesting.txt"
     };
+    private static final int WINDOW_WIDTH = 1024;
+    private static final int WINDOW_HEIGHT = 768;
 
     private Stage primaryStage;
     private PlayerProfileManager playerProfileManager;
@@ -306,6 +308,7 @@ public class Main extends Application {
         engine = new GameEngine(level);
         canvas = new Canvas(level.getWidth()
                 * TILE_SIZE, level.getHeight() * TILE_SIZE);
+
     }
 
     /**

@@ -10,8 +10,8 @@ package player;
 /*Basic implementation done, will figure out persistence soon.*/
 public class PlayerProfile {
 
-    private String playerID;
-    private String playerName;
+    private final String playerID;
+    private final String playerName;
     private int highestLevel;
 
     public PlayerProfile(String playerID, String playerName) {
