@@ -25,14 +25,15 @@ import javafx.scene.input.KeyEvent;
 import model.Level;
 import player.PlayerProfile;
 import player.PlayerProfileManager;
-
 import java.io.IOException;
 import java.util.List;
+
 /**
- * Main Application
+ * Main class of the game.
+ * @author Teoman Pisenis
+ * @version 1.0
  */
 public class Main extends Application {
-
     private static final int TILE_SIZE = 60;
     private static final String[] LEVEL_FILES = {
             "src/main/resources/levels/level1.txt",
@@ -52,10 +53,13 @@ public class Main extends Application {
 
     private Label scoreLabel;
     private Label timeLabel;
-    private Label levelLabel;
     private int currentLevelIndex = 0;
     private StackPane gameStack; // Store to pass to checkGameState
 
+    /**
+     * Starts the application.
+     * @param primaryStage Stage to display the application on.
+     */
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
@@ -67,6 +71,10 @@ public class Main extends Application {
         primaryStage.show();
     }
 
+    /**
+     * Shows the main menu with a list of profiles and
+     * buttons to start a new game or load a saved game.
+     */
     private void showMainMenu() {
         VBox root = new VBox(20);
         root.setPadding(new Insets(50));
@@ -87,6 +95,10 @@ public class Main extends Application {
         primaryStage.setScene(scene);
     }
 
+    /**
+     * Creates the title text.
+     * @return the title text.
+     */
     private Text createTitle() {
         Text title = new Text("JEWEL CHASE");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 40));
@@ -94,6 +106,12 @@ public class Main extends Application {
         return title;
     }
 
+    /**
+     * Creates a box containing a text field for entering a new profile name
+     * and a button to create it.
+     * @param profileSelector ComboBox containing the profiles.
+     * @return the box.
+     */
     private HBox createNewProfileBox(ComboBox<String> profileSelector) {
         HBox box = new HBox(10);
         box.setAlignment(Pos.CENTER);
@@ -114,6 +132,11 @@ public class Main extends Application {
         return box;
     }
 
+    /**
+     * Creates the buttons for the main menu.
+     * @param profileSelector ComboBox containing the profiles.
+     * @return the buttons.
+     */
     private VBox createMenuButtons(ComboBox<String> profileSelector) {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
@@ -126,7 +149,9 @@ public class Main extends Application {
         Button loadGameBtn = createStyledButton("LOAD GAME");
         loadGameBtn.setOnAction(e -> {
             if (selectProfile(profileSelector)) {
-                int levelToLoad = Math.min(currentPlayerProfile.getHighestLevel(), LEVEL_FILES.length - 1);
+                int levelToLoad =
+                        Math.min(currentPlayerProfile.getHighestLevel(),
+                                LEVEL_FILES.length - 1);
                 startGame(levelToLoad);
             }
         });
@@ -138,6 +163,11 @@ public class Main extends Application {
         return box;
     }
 
+    /**
+     * Creates a styled button with a red background and white text.
+     * @param text Button text.
+     * @return the styled button.
+     */
     private Button createStyledButton(String text) {
         Button btn = new Button(text);
         btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; " +
@@ -147,11 +177,19 @@ public class Main extends Application {
         return btn;
     }
 
+    /**
+     * Styles the label with a white text and a bold font.
+     * @param lbl Label to style.
+     */
     private void styleLabel(Label lbl) {
         lbl.setTextFill(Color.WHITE);
         lbl.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
     }
 
+    /**
+     * Refreshes the combobox with the list of profiles.
+     * @param box ComboBox to refresh.
+     */
     private void refreshProfileList(ComboBox<String> box) {
         box.getItems().clear();
         List<PlayerProfile> profiles = playerProfileManager.listProfiles();
@@ -160,16 +198,27 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Selects the profile from the combobox and updates the currentPlayerProfile.
+     * @param box ComboBox containing the profiles.
+     * @return true if the profile was successfully selected, false otherwise.
+     */
     private boolean selectProfile(ComboBox<String> box) {
         String selectedName = box.getValue();
         if (selectedName == null) {
-            new Alert(Alert.AlertType.WARNING, "Please select a profile first!").show();
+            new Alert(Alert.AlertType.WARNING,
+                    "Please select a profile first!").show();
             return false;
         }
         currentPlayerProfile = playerProfileManager.selectProfile(selectedName);
         return currentPlayerProfile != null;
     }
 
+    /**
+     * Creates the overlay buttons for the 'game over' overlay.
+     * @param won true if the player won, false otherwise.
+     * @return the overlay buttons.
+     */
     private HBox createOverlayButtons(boolean won) {
         HBox buttons = new HBox(15);
         buttons.setAlignment(Pos.CENTER);
@@ -190,6 +239,10 @@ public class Main extends Application {
         return buttons;
     }
 
+    /**
+     * Shows the game over overlay with the specified message.
+     * @param won true if the player won, false otherwise.
+     */
     private void showGameOverOverlay(boolean won) {
         VBox overlay = new VBox(20);
         overlay.setAlignment(Pos.CENTER);
@@ -201,7 +254,8 @@ public class Main extends Application {
         message.setStroke(Color.BLACK);
         message.setStrokeWidth(2);
 
-        Text scoreText = new Text("Final Score: " + engine.getLevel().getPlayer().getScore());
+        Text scoreText = new Text("Final Score: " +
+                engine.getLevel().getPlayer().getScore());
         scoreText.setFont(Font.font("Arial", 30));
         scoreText.setFill(Color.WHITE);
 
@@ -210,13 +264,17 @@ public class Main extends Application {
         gameStack.getChildren().add(overlay);
     }
 
+    /**
+     * Starts the game with the specified level.
+     * @param levelIndex index of the level to start with.
+     */
     private void startGame(int levelIndex) {
         if (levelIndex < 0 || levelIndex >= LEVEL_FILES.length) {
             System.out.println("Level does not exist!");
             return;
         }
         currentLevelIndex = levelIndex;
-
+        // Initialise the game engine and canvas for the current level.
         try {
             initializeGameEngine();
             Scene scene = createGameScene();
@@ -227,21 +285,38 @@ public class Main extends Application {
 
         } catch (IOException e) {
             e.fillInStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Failed to load level").show();
+            // Handle exception and shows the error message.
+            new Alert(Alert.AlertType.ERROR,
+                    "Failed to load level").show();
         }
     }
 
+    /**
+     * Initialises the game engine for the current level. It loads the level data,
+     * creates a new instance of the game engine, and sets up the game canvas with
+     * level's width and height.
+     *
+     * @throws IOException if there is an error while loading the level data.
+     */
     private void initializeGameEngine() throws IOException {
         Level level = LevelLoader.loadLevel(LEVEL_FILES[currentLevelIndex]);
         engine = new GameEngine(level);
-        canvas = new Canvas(level.getWidth() * TILE_SIZE, level.getHeight() * TILE_SIZE);
+        canvas = new Canvas(level.getWidth() *
+                TILE_SIZE, level.getHeight() * TILE_SIZE);
     }
 
+    /**
+     * Handles rendering of the game's graphical components on the canvas.
+     */
     private void render() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gameCanvas.render(gc, engine);
     }
 
+    /**
+     * It creates the game scene.
+     * @return game scene.
+     */
     private Scene createGameScene() {
         BorderPane gameRoot = new BorderPane();
         gameRoot.setTop(createHUD());
@@ -253,16 +328,21 @@ public class Main extends Application {
         return new Scene(gameRoot);
     }
 
+    /**
+     * Creates a hud with a specified style.
+     * @return hud for the game.
+     */
     private HBox createHUD() {
         HBox hud = new HBox(30);
         hud.setPadding(new Insets(10));
         hud.setStyle("-fx-background-color: #34495e;");
         hud.setAlignment(Pos.CENTER);
 
-        Label nameLabel = new Label("Player: " + currentPlayerProfile.getPlayerName());
+        Label nameLabel = new Label("Player: " +
+                currentPlayerProfile.getPlayerName());
         scoreLabel = new Label("Score: 0");
         timeLabel = new Label("Time: 0");
-        levelLabel = new Label("Level: " + (currentLevelIndex + 1));
+        Label levelLabel = new Label("Level: " + (currentLevelIndex + 1));
 
         styleLabel(nameLabel);
         styleLabel(scoreLabel);
@@ -273,10 +353,15 @@ public class Main extends Application {
         return hud;
     }
 
+    /**
+     * It updates the HUD with the current score and time remaining.
+     */
     private void updateHUD() {
         if (engine != null && engine.getLevel() != null) {
-            scoreLabel.setText("Score: " + engine.getLevel().getPlayer().getScore());
-            timeLabel.setText("Time: " + (int) engine.getTimeRemaining());
+            scoreLabel.setText("Score: " +
+                    engine.getLevel().getPlayer().getScore());
+            timeLabel.setText("Time: " +
+                    (int) engine.getTimeRemaining());
 
             if (engine.getTimeRemaining() <= 10) {
                 timeLabel.setTextFill(Color.RED);
@@ -286,8 +371,13 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * It creates the game loop.
+     * @param scene Scene to add the event filter to.
+     */
     private void setupGameLoop(Scene scene) {
-        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> engine.handleInput(event.getCode()));
+        scene.addEventFilter(KeyEvent.KEY_PRESSED,
+                event -> engine.handleInput(event.getCode()));
 
         gameLoop = new AnimationTimer() {
             @Override
@@ -301,6 +391,9 @@ public class Main extends Application {
         gameLoop.start();
     }
 
+    /**
+     * These methods act as helper to check if the game is won or lost.
+     */
     private void checkGameState() {
         GameEngine.GameState state = engine.getState();
         if (state == GameEngine.GameState.WON) {
@@ -313,6 +406,10 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Main method that runs the application.
+     * @param args command line arguments.
+     */
     public static void main(String[] args) {
         launch(args);
     }
