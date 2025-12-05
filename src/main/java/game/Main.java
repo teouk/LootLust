@@ -9,6 +9,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyEvent;
 import model.Level;
+import utils.SaveManager;
 
 import java.io.IOException;
 
@@ -31,6 +32,8 @@ public class Main extends Application {
 
             // 2. Init MVC Components
             engine = new GameEngine(level);
+            // Tell GameEngine which file was loaded (for saving/loading purposes)
+            engine.setCurrentLevelPath("src/main/resources/levels/level3.txt");
             gameCanvas = new GameCanvas();
 
             // 3. Setup UI
@@ -42,11 +45,38 @@ public class Main extends Application {
             Scene scene = new Scene(root);
 
             // 4. Input Handling
-            scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            /*scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                 engine.handleInput(event.getCode());
                 // Optional: Draw immediately for responsiveness
                 draw();
+            });*/
+
+            scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+
+                switch (event.getCode()) {
+
+                    case F5 -> {
+                        SaveManager.saveGame(engine, "savegame.dat");
+                        System.out.println("Game saved!");
+                    }
+
+                    case F9 -> {
+                        GameEngine loaded = SaveManager.loadGame("savegame.dat");
+                        if (loaded != null) {
+                            engine = loaded;     // Replace engine with restored one
+                            draw();              // Redraw everything from saved state
+                            System.out.println("Game loaded!");
+                        }
+                    }
+
+                    default -> {
+                        // Normal movement input
+                        engine.handleInput(event.getCode());
+                        draw();
+                    }
+                }
             });
+
 
             // 5. Game Loop
             AnimationTimer timer = new AnimationTimer() {

@@ -14,6 +14,8 @@ public class GameEngine {
     private Level level;
     private GameState state;
 
+    private String currentLevelPath; // Needed for SaveManager
+
     public enum GameState {
         PLAYING, WON, LOST
     }
@@ -146,5 +148,14 @@ public class GameEngine {
 
     public GameState getState() {
         return state;
+    }
+
+
+    public void setCurrentLevelPath(String path) {
+        this.currentLevelPath = path;
+    }
+
+    public String getCurrentLevelPath() {
+        return currentLevelPath;
     }
 }

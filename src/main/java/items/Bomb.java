@@ -70,13 +70,13 @@ public class Bomb extends Item {
         return exploded;
     }
 
-    public void explode() {
-        this.exploded = true;
-    }
+    public void setExploded(boolean exploded) { this.triggered = triggered; }
 
-    public boolean isTriggered() {
-        return triggered;
-    }
+    public void explode() { this.exploded = true; }
+
+    public boolean isTriggered() { return triggered; }
+
+    public void setTriggered(boolean triggered) { this.triggered = triggered; }
 
     public void trigger() {
         if (!triggered && !exploded) {
