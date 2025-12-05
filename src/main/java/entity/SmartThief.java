@@ -192,12 +192,23 @@ public class SmartThief extends NPC {
         return item instanceof Door;
     }
 
+    private int moveCooldown = 2;   // Smart Thief moves every 2 NPC ticks slower
+    private int tickCounter = 0;
+
     /**
      * Moves the Smart Thief towards the target using the BFS algorithm.
      * @param level current level
      */
     @Override
     public void move(Level level) {
+
+        // slower movement handler
+        tickCounter++;
+        if (tickCounter < moveCooldown) {
+            return;
+        }
+        tickCounter = 0;
+
         // Check if we are looking for loot or the door.
         boolean validLoot = isRemainingTarget(level);
 
