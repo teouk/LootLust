@@ -2,6 +2,8 @@ package game;
 
 import entity.*;
 import items.*;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 import model.*;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -22,6 +24,10 @@ public class GameCanvas {
         drawTiles(gc, level);
         drawItems(gc, level);
         drawEntities(gc, level);
+        if (engine.getState() == GameEngine.GameState.PAUSED) {
+            drawPause(gc, level.getWidth() * TILE_SIZE,
+                    level.getHeight() * TILE_SIZE);
+        }
     }
 
 
@@ -116,5 +122,15 @@ public class GameCanvas {
                 System.out.println("Player image is not found");
             }
         }
+    }
+
+    private void drawPause(GraphicsContext gc, double width, double height) {
+        gc.setFill(Color.rgb(0, 0, 0, 0.7));
+        gc.fillRect(0, 0, width, height);
+        gc.setFill(Color.WHITE);
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setFont(new Font("Arial", 50));
+        gc.fillText("PAUSED", width / 2, height / 2 - 50);
+        gc.fillText("Press ESC to continue", width / 2, height / 2 + 50);
     }
 }

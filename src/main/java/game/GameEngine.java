@@ -21,9 +21,10 @@ public class GameEngine {
 
     private final Level level;
     private GameState state;
+    private boolean isPaused = false;
 
     public enum GameState {
-        PLAYING, WON, LOST
+        PLAYING, WON, LOST, PAUSED
     }
 
     public GameEngine(Level level) {
@@ -32,6 +33,12 @@ public class GameEngine {
     }
 
     public void handleInput(KeyCode code) {
+        // Allows toggling pause with ESC at any time
+        if (code == KeyCode.ESCAPE) {
+            togglePause();
+            return;
+        }
+
         if (state != GameState.PLAYING) return;
 
         int dx = 0;
@@ -158,7 +165,9 @@ public class GameEngine {
     }
 
     public void tick(long now) {
-        if (state != GameState.PLAYING) return;
+        if (state != GameState.PLAYING || isPaused) {
+            return;
+        }
 
         // 1) Decrease level time every second – drives bomb countdown
         if (now - lastSecondTick > ONE_SECOND) {
@@ -177,6 +186,15 @@ public class GameEngine {
 
         // 4) Existing collision checks
         checkCollisions();
+    }
+
+    public void togglePause() {
+        isPaused = !isPaused;
+        if (isPaused) {
+            state = GameState.PAUSED;
+        } else {
+            state = GameState.PLAYING;
+        }
     }
 
 
