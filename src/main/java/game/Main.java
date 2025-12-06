@@ -94,7 +94,7 @@ public class Main extends Application {
 
         root.getChildren().addAll(title, profileSelector,
                 newProfileBox, buttonsBox);
-        Scene scene = new Scene(root, 800, 600);
+        Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         primaryStage.setScene(scene);
     }
 
