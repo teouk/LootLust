@@ -1,17 +1,25 @@
 package game;
 
-import entity.*;
-import items.*;
+import entity.Entity;
+import entity.NPC;
+import entity.Player;
+import entity.SmartThief;
+import items.Gate;
+import items.Item;
 import javafx.scene.input.KeyCode;
-import model.*;
-import utils.*;
-import java.util.*;
+import model.Level;
+import model.Tile;
+import items.Bomb;
+
+//import static javax.management.timer.Timer.ONE_SECOND;
 
 public class GameEngine {
     private long lastTickTime = 0;
+    private long lastSecondTick = 0;
     private static final long NPC_MOVE_INTERVAL = 500_000_000;
+    private static final long ONE_SECOND = 1_000_000_000L;
 
-    private Level level;
+    private final Level level;
     private GameState state;
 
     private String currentLevelPath; // Needed for SaveManager
@@ -47,6 +55,13 @@ public class GameEngine {
         for (NPC npc : level.getNPCs()) {
             if (npc.isAlive()) {
                 npc.move(level);
+
+                // Trigger bombs around any NPC that can trigger them
+                // For now, all NPCs:
+                triggerBombsAround(npc.getX(), npc.getY());
+            }
+            if (npc instanceof SmartThief) {
+                collectItemAt(npc.getX(), npc.getY(), npc);
             }
         }
     }
@@ -71,21 +86,29 @@ public class GameEngine {
 
             Tile targetTile = level.getTile(nextX, nextY);
 
-            // 2. Check for blocking gate on this tile
+            // Check for a blocking gate on this tile
             Item itemOnTile = level.getItemAt(nextX, nextY);
             if (itemOnTile instanceof Gate gate && gate.isBlocking()) {
                 // Closed gate blocks movement entirely – cannot move onto or past it
                 return;
             }
 
-            // 3. Check Color Match (The core mechanic)
+            // Block bombs as tiles you cannot land on
+            if (itemOnTile instanceof Bomb) {
+                return;
+            }
+
+            // Check Colour Match (The core mechanic)
             if (currentTile.isMutualColour(targetTile)) {
                 // Found a valid jump! Update player position.
                 player.setX(nextX);
                 player.setY(nextY);
 
                 // Handle Item interaction on the new tile
-                collectItemAt(nextX, nextY);
+                collectItemAt(nextX, nextY, player);
+
+                // Trigger bombs adjacent to the new player position
+                triggerBombsAround(nextX, nextY);
                 return;
             }
             // else: colours don't match, keep scanning further in this direction
@@ -93,19 +116,18 @@ public class GameEngine {
     }
 
     /**
-     * Delegates item logic to the Item itself via polymorphism.
+     *
      * Loot / Clocks / Bomb / Gate / Lever / Door all implement their
      * own behaviour in their interact(...) method.
      */
-    private void collectItemAt(int x, int y) {
+    private void collectItemAt(int x, int y, Entity entity) {
         Item item = level.getItemAt(x, y);
         if (item == null) {
             return;
         }
 
         // Let the item decide what happens (score, time, gates, bombs, doors, etc.)
-        Player player = level.getPlayer();
-        item.interact(player, level);
+        item.interact(entity, level);
 
         // Update GameEngine state based on Level flags (set by Door, etc.)
         if (level.isLevelCompleted()) {
@@ -123,19 +145,69 @@ public class GameEngine {
                 System.out.println("GAME OVER - Caught by " + npc.getEntityType());
             }
         }
+        if (level.isTimeUp()){
+            state = GameState.LOST;
+            System.out.println("GAME OVER - Time ran out");
+        }
+    }
+
+    private void updateBombs() {
+        // We iterate over a copy to avoid ConcurrentModificationException
+        for (Item item : new java.util.ArrayList<>(level.getItems())) {
+            if (item instanceof Bomb bomb) {
+                bomb.tick(level);
+            }
+        }
     }
 
     public void tick(long now) {
         if (state != GameState.PLAYING) return;
 
-        // Move NPCs periodically
+        // 1) Decrease level time every second – drives bomb countdown
+        if (now - lastSecondTick > ONE_SECOND) {
+            level.adjustTime(-1);   // one second passed
+            lastSecondTick = now;
+        }
+
+        // 2) Move NPCs every NPC_MOVE_INTERVAL – keep your group logic
         if (now - lastTickTime > NPC_MOVE_INTERVAL) {
             moveNPCs();
             lastTickTime = now;
         }
 
+        // 3) Let bombs update their countdown
+        updateBombs();
+
+        // 4) Existing collision checks
         checkCollisions();
     }
+
+
+    private void triggerBombsAround(int x, int y) {
+        // Check all 4 adjacent tiles (up, down, left, right)
+        int[][] offsets = {
+                { 1, 0 },  // right
+                { -1, 0 }, // left
+                { 0, 1 },  // down
+                { 0, -1 }  // up
+        };
+
+        for (int[] offset : offsets) {
+            int nx = x + offset[0];
+            int ny = y + offset[1];
+
+            // Skip if out of bounds
+            if (nx < 0 || nx >= level.getWidth() || ny < 0 || ny >= level.getHeight()) {
+                continue;
+            }
+
+            Item item = level.getItemAt(nx, ny);
+            if (item instanceof Bomb bomb) {
+                bomb.trigger(level);
+            }
+        }
+    }
+
 
     public Level getLevel() {
         return level;

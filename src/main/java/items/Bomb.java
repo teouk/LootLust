@@ -1,32 +1,26 @@
 package items;
 
-
 import entity.Entity;
 import model.Level;
 import model.Tile;
-import entity.Player;
-import entity.NPC;
-
 
 /**
  * Represents a bomb item in the game that can explode.
- * The explosion may affect objects within a certain radius.
- * The bomb may also require downtime (tick time) before exploding.
- *
- *@author yousif ageel
- * @version 1.0
+ * The explosion extends horizontally & vertically, stops at gates/doors,
+ * and can chain into other bombs.
  */
 public class Bomb extends Item {
 
     private double explosiveRadius;
-    private double downTime;
+    private double downTime;           // used only for display (3..0)
     private boolean exploded;
     private boolean triggered;
 
+    // timeRemaining in the Level when this bomb was triggered
+    private Integer triggerTimeRemaining;
 
     /**
-     * Constructs a Bomb instance.
-     *
+     *  not really used, but kept for compatibility
      */
     public Bomb(boolean isCollectable, String objImg) {
         super(isCollectable, objImg);
@@ -34,22 +28,23 @@ public class Bomb extends Item {
 
     public Bomb(int x, int y) {
         super(x, y);
-        this.downTime = 3;
+        this.explosiveRadius = 0;      // 0 = full line until edge of map
+        this.downTime = 3;             // 3-second countdown
         this.triggered = false;
         this.exploded = false;
-
+        this.triggerTimeRemaining = null;
+        this.objImg = "src/main/resources/images/items/bomb.png";
     }
+
     /**
-     * Simulates the bomb explosion by updating the image.
-     * <p>Note: This method only updates visuals.
-     * @param objImg new image representing the explosion state.
+     * Simulates visual change on explosion if needed.
      */
-    public void explode(String objImg){
+    public void explode(String objImg) {
         setObjImg(objImg);
     }
 
+    //  getters / setters
 
-    // normal setters and getters
     public double getExplosiveRadius() {
         return explosiveRadius;
     }
@@ -70,46 +65,63 @@ public class Bomb extends Item {
         return exploded;
     }
 
-    public void setExploded(boolean exploded) { this.triggered = triggered; }
+    public void setExploded(boolean exploded) {
+        this.exploded = exploded;
+    }
 
-    public void explode() { this.exploded = true; }
+    public boolean isTriggered() {
+        return triggered;
+    }
 
-    public boolean isTriggered() { return triggered; }
+    public void setTriggered(boolean triggered) {
+        this.triggered = triggered;
+    }
 
-    public void setTriggered(boolean triggered) { this.triggered = triggered; }
-
-    public void trigger() {
+    /**
+     * Mark the bomb as triggered and remember the level time at this moment.
+     */
+    public void trigger(Level level) {
         if (!triggered && !exploded) {
             triggered = true;
+            triggerTimeRemaining = level.getTimeRemaining();
+            downTime = 3;
         }
     }
 
     /**
-     * Updates the bomb’s countdown. Should be called once per game tick
-     * (e.g. each second or each turn) by the game loop.
-     *
-     * @param level the current level, used when the bomb explodes.
+     * Called once per game tick by GameEngine.
+     * Uses the Level's timeRemaining to implement a 3-second countdown.
      */
     public void tick(Level level) {
-        // If bomb is not triggered or has already exploded, do nothing
         if (!triggered || exploded) {
             return;
         }
 
-        // Decrease remaining time
-        downTime -= 1;
+        if (triggerTimeRemaining == null) {
+            triggerTimeRemaining = level.getTimeRemaining();
+        }
 
-        // When countdown reaches 0 or below, explode
-        if (downTime <= 0) {
+        int currentTime = level.getTimeRemaining();
+        int elapsed = triggerTimeRemaining - currentTime;  // seconds passed since trigger
+
+        // Update downTime for display (3 → 2 → 1 → 0)
+        double remaining = 3 - elapsed;
+        if (remaining < 0) remaining = 0;
+        this.downTime = remaining;
+
+        // update PNG depending on time left
+        updateSpriteForCountdown();
+
+        // After 3 or more seconds → explode
+        if (elapsed >= 3) {
             explode(level);
         }
     }
 
     /**
      * Handles the bomb explosion logic in the level.
-     * Marks the bomb as exploded and removes it from the level.
-     *
-     * @param level the current level, used to affect tiles, items, and entities.
+     * Marks the bomb as exploded and removes it from the level,
+     * then propagates the blast in four directions.
      */
     public void explode(Level level) {
         if (exploded) {
@@ -133,7 +145,7 @@ public class Bomb extends Item {
      * Propagates the explosion in a single direction until:
      * - we go out of bounds
      * - we exceed the explosive radius (if > 0)
-     * - (optionally) we hit an indestructible tile (TODO)
+     * - we hit an indestructible item (Door / Gate)
      */
     private void propagateExplosion(Level level, int startX, int startY, int dx, int dy) {
         int step = 0;
@@ -153,10 +165,12 @@ public class Bomb extends Item {
 
             var item = level.getItemAt(x, y);
             if (item != null) {
+                // Doors and Gates stop the explosion, but are not destroyed
                 if (item instanceof Door || item instanceof Gate) {
                     break;
                 }
 
+                // Chain reaction with other bombs
                 if (item instanceof Bomb otherBomb) {
                     otherBomb.explode(level);
                 } else {
@@ -168,41 +182,60 @@ public class Bomb extends Item {
         }
     }
 
-
-
-
     @Override
     protected String getSpritePath() {
         if (exploded) {
             return null;
         }
-        return "src/main/resources/images/items/bomb.png";
+        return objImg;
     }
+
 
     @Override
     public String getSymbol() {
         if (exploded) {
             return "";
         } else if (triggered) {
-            return String.valueOf(downTime);
+            // show 3,2,1 based on remaining time
+            return String.valueOf((int) Math.ceil(downTime));
         } else {
             return "B";
         }
     }
+
+    private void updateSpriteForCountdown() {
+        if (!triggered || exploded) return;
+
+        int display = (int) Math.ceil(downTime);
+
+        switch (display) {
+            case 3 -> objImg = "src/main/resources/images/items/bomb3.png";
+            case 2 -> objImg = "src/main/resources/images/items/bomb2.png";
+            case 1 -> objImg = "src/main/resources/images/items/bomb1.png";
+            default -> objImg = "src/main/resources/images/items/bomb.png";
+        }
+
+        sprite = null; // force reload on next render
+    }
+
 
     @Override
     public boolean isCollectable() {
         return false;
     }
 
+    /**
+     * If something tries to interact with the bomb directly
+     * (e.g. entity on the same tile), we trigger it.
+     * In practice, the GameEngine also triggers bombs from adjacent tiles.
+     */
     @Override
     public void interact(Entity entity, Level level) {
         if (exploded) {
             return;
         }
         if (!triggered) {
-            trigger();
+            trigger(level);
         }
     }
-
 }

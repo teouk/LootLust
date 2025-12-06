@@ -3,6 +3,7 @@ package items;
 import entity.Entity;
 import entity.NPC;
 import entity.Player;
+import entity.SmartThief;
 import model.Level;
 
 /**
@@ -87,7 +88,7 @@ public class Door extends Item {
             }
             // If player steps on door but not all items collected → nothing happens
         }
-        else if (entity instanceof NPC) {
+        else if (entity instanceof SmartThief) {
             if (allItemsCollected || timeExpired) {
                 level.triggerLoss(); // NPC causes loss
             }

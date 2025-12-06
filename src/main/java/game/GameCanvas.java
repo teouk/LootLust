@@ -29,42 +29,33 @@ public class GameCanvas {
         for (int y = 0; y < level.getHeight(); y++) {
             for (int x = 0; x < level.getWidth(); x++) {
                 Tile tile = level.getTile(x, y);
+                if (tile == null) continue;
+
                 Colours[] colours = tile.getTileColours();
+                if (colours == null) continue;
 
                 int px = x * TILE_SIZE;
                 int py = y * TILE_SIZE;
-
                 int half = TILE_SIZE / 2;
 
-                // Drawing all 4 tiles (Top, Right, Bottom, Left)
-                // Top half
-                gc.setStroke(Color.LIGHTGRAY);
-                gc.setLineWidth(1);
-                gc.setFill(colours[0].toFXColor());
-                gc.fillRect(px, py, half, half);
-                gc.strokeRect(px, py, half, half);
+                drawQuadrant(gc, px, py, half, colours[0]); // Top-Left
+                drawQuadrant(gc, px + half, py, half, colours[1]); // Top-Right
+                drawQuadrant(gc, px + half, py + half, half, colours[2]); // Bot-Right
+                drawQuadrant(gc, px, py + half, half, colours[3]); // Bot-Left
 
-                //Bottom half
-                gc.setFill(colours[1].toFXColor());
-                gc.fillRect(px + half, py, half, half);
-                gc.strokeRect(px + half, py, half, half);
-
-                //Right half
-                gc.setFill(colours[2].toFXColor());
-                gc.fillRect(px + half, py + half, half, half);
-                gc.strokeRect(px + half, py + half, half, half);
-
-                //Left Half
-                gc.setFill(colours[3].toFXColor());
-                gc.fillRect(px, py + half, half, half);
-                gc.strokeRect(px, py + half, half, half);
-
-                //Borders
                 gc.setStroke(Color.BLACK);
-                gc.setLineWidth(1);
+                gc.setLineWidth(3);
                 gc.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
             }
         }
+    }
+
+    private void drawQuadrant(GraphicsContext gc, int x, int y, int size, Colours c) {
+        gc.setFill(c != null ? c.toFXColor() : Color.GRAY);
+        gc.fillRect(x, y, size, size);
+        gc.setStroke(Color.LIGHTGRAY);
+        gc.setLineWidth(1);
+        gc.strokeRect(x, y, size, size);
     }
 
     private void drawItems(GraphicsContext gc, Level level) {

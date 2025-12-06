@@ -12,17 +12,16 @@ import java.util.ArrayList;
 
 public class PlayerProfileManager {
 
-    private List<PlayerProfile> profiles;
+    private final List<PlayerProfile> profiles;
     //constructor
     public PlayerProfileManager() {
         this.profiles = new ArrayList<>();
 
     }
     //Adds new profile to the List.
-    public PlayerProfile addProfile(String playerID, String playerName) {
+    public void addProfile(String playerID, String playerName) {
         PlayerProfile profile = new PlayerProfile(playerID, playerName);
         profiles.add(profile);
-        return profile;
     }
     //Removes profiles matching playerID
     public boolean removeProfile(String playerID) {

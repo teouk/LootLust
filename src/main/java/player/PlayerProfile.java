@@ -10,8 +10,8 @@ package player;
 /*Basic implementation done, will figure out persistence soon.*/
 public class PlayerProfile {
 
-    private String playerID;
-    private String playerName;
+    private final String playerID;
+    private final String playerName;
     private int highestLevel;
 
     public PlayerProfile(String playerID, String playerName) {
@@ -21,15 +21,15 @@ public class PlayerProfile {
     }
 
     public String getPlayerID() {
-        return null;
+        return playerID;
     }
 
     public String getPlayerName() {
-        return null;
+        return playerName;
     }
 
     public int getHighestLevel() {
-        return 0;
+        return highestLevel;
     }
 
     //Update highest level if current level higher.
