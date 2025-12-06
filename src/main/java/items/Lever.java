@@ -31,12 +31,18 @@ public class Lever extends Item {
 
     @Override
     protected String getSpritePath() {
-        if (!isCollected()) {
-            return "src/main/resources/images/items/redlever.png";
-        } else {
-            return "src/main/resources/images/items/greenlever.png";
+        String base = "src/main/resources/images/items/";
+
+        if (colours == Colours.RED) {
+            return base + "redlever.png";
+        } else if (colours == Colours.GREEN) {
+            return base + "greenLever.png";
         }
+
+        // in case other colours slip in
+        return base + "redlever.png";
     }
+
 
     @Override
     public void interact(Entity entity, Level level) {
@@ -45,11 +51,13 @@ public class Lever extends Item {
             return;
         }
 
-        // Only the PLAYER activating the lever should remove gates
         if (entity instanceof Player || entity instanceof SmartThief) {
             // Remove all gates with the same colour as this lever
             for (Item item : new java.util.ArrayList<>(level.getItems())) {
-                if (item instanceof Gate gate && gate.getColour() == colours) {
+                if (item instanceof Gate gate &&
+                        gate.getColour() != null &&
+                        gate.getColour().equals(colours)) {
+
                     level.removeItem(gate);
                 }
             }
@@ -59,3 +67,4 @@ public class Lever extends Item {
         }
     }
 }
+
