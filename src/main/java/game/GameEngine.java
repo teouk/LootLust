@@ -74,12 +74,13 @@ public class GameEngine {
     private void attemptPlayerMove(int dx, int dy) {
         Player player = level.getPlayer();
         Tile currentTile = level.getTile(player.getX(), player.getY());
+        boolean searching = true;
 
         int nextX = player.getX();
         int nextY = player.getY();
 
         // Search in the direction for the FIRST matching tile
-        while (true) {
+        while (searching) {
             nextX += dx;
             nextY += dy;
 

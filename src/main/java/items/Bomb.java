@@ -143,8 +143,9 @@ public class Bomb extends Item {
         int step = 0;
         int x = startX + dx;
         int y = startY + dy;
+        boolean spreading = true;
 
-        while (true) {
+        while (spreading) {
             step++;
             if (explosiveRadius > 0 && step > explosiveRadius) {
                 break;
