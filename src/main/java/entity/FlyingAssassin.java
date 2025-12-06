@@ -32,6 +32,17 @@ public class FlyingAssassin extends NPC {
         //otherwise just move
         x = nextX;
         y = nextY;
+
+        // Check for collisions with other NPCs
+        // If the assassin lands on another NPC, remove that NPC from the game
+        for (NPC npc : level.getNPCs()) {
+            if (npc != this && npc.isAlive()
+                    && npc.getX() == x
+                    && npc.getY() == y) {
+                // Removing it from the game loop
+                npc.kill();
+            }
+        }
     }
     @Override
     public String getEntityType() {
