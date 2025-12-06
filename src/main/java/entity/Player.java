@@ -29,6 +29,10 @@ public class Player extends Entity {
         return score;
     }
 
+    public void setScore(int score) { // Needed for SaveManager
+        this.score = score;
+    }
+
     /**
      * Increases player's score by given amount.
      * @param points Amount to increase score by.

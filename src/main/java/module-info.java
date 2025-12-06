@@ -13,4 +13,5 @@ module com.example.groupjavafx {
     opens game to javafx.graphics;
     opens entity to javafx.graphics;
     opens items to javafx.graphics;
+    opens model to javafx.graphics;
 }

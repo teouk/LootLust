@@ -65,8 +65,16 @@ public class Bomb extends Item {
         return exploded;
     }
 
+    public void setExploded(boolean exploded) {
+        this.exploded = exploded;
+    }
+
     public boolean isTriggered() {
         return triggered;
+    }
+
+    public void setTriggered(boolean triggered) {
+        this.triggered = triggered;
     }
 
     /**

@@ -23,6 +23,8 @@ public class GameEngine {
     private GameState state;
     private boolean isPaused = false;
 
+    private String currentLevelPath; // Needed for SaveManager
+
     public enum GameState {
         PLAYING, WON, LOST, PAUSED
     }
@@ -236,5 +238,14 @@ public class GameEngine {
 
     public GameState getState() {
         return state;
+    }
+
+
+    public void setCurrentLevelPath(String path) {
+        this.currentLevelPath = path;
+    }
+
+    public String getCurrentLevelPath() {
+        return currentLevelPath;
     }
 }

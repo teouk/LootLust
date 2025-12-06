@@ -27,6 +27,7 @@ import player.PlayerProfile;
 import player.PlayerProfileManager;
 import java.io.IOException;
 import java.util.List;
+import utils.SaveManager;
 
 /**
  * Main class of the game.
@@ -306,6 +307,7 @@ public class Main extends Application {
     private void initializeGameEngine() throws IOException {
         Level level = LevelLoader.loadLevel(LEVEL_FILES[currentLevelIndex]);
         engine = new GameEngine(level);
+        engine.setCurrentLevelPath(LEVEL_FILES[currentLevelIndex]);
         canvas = new Canvas(level.getWidth()
                 * TILE_SIZE, level.getHeight() * TILE_SIZE);
 
@@ -381,8 +383,30 @@ public class Main extends Application {
      * @param scene Scene to add the event filter to.
      */
     private void setupGameLoop(Scene scene) {
-        scene.addEventFilter(KeyEvent.KEY_PRESSED,
-                event -> engine.handleInput(event.getCode()));
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+
+            switch (event.getCode()) {
+
+                case F5 -> {
+                    SaveManager.saveGame(engine, "savegame.dat");
+                    System.out.println("Game saved!");
+                }
+
+                case F9 -> {
+                    GameEngine loaded = SaveManager.loadGame("savegame.dat");
+                    if (loaded != null) {
+                        engine = loaded;
+                        render();
+                        updateHUD();
+                        canvas.setWidth(engine.getLevel().getWidth() * TILE_SIZE);
+                        canvas.setHeight(engine.getLevel().getHeight() * TILE_SIZE);
+                        System.out.println("Game loaded!");
+                    }
+                }
+
+                default -> engine.handleInput(event.getCode());
+            }
+        });
 
         gameLoop = new AnimationTimer() {
             @Override

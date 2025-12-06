@@ -77,6 +77,11 @@ public class Level {
         npcs.add(npc);
     }
 
+    public void setNPCs(List<NPC> newNPCs) {
+        this.npcs.clear();
+        this.npcs.addAll(newNPCs);
+    }
+
     public List<Item> getItems() {
         return items;
     }
@@ -106,7 +111,6 @@ public class Level {
     // added a remove item method to create the interaction method in Items
     public void removeItem(Item item) {
         item.setCollected(true);
-        items.remove(item);
     }
 
     /**

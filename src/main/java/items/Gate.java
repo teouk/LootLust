@@ -27,6 +27,8 @@ public class Gate extends Item {
         this.open = true;
     }
 
+    public void setOpen(boolean open) { this.open = open; } // Needed for loading game
+
     public boolean isBlocking() {
         return !isOpen(); // Correct - call the method
     }
