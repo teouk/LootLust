@@ -307,6 +307,7 @@ public class Main extends Application {
     private void initializeGameEngine() throws IOException {
         Level level = LevelLoader.loadLevel(LEVEL_FILES[currentLevelIndex]);
         engine = new GameEngine(level);
+        engine.setCurrentLevelPath(LEVEL_FILES[currentLevelIndex]);
         canvas = new Canvas(level.getWidth()
                 * TILE_SIZE, level.getHeight() * TILE_SIZE);
 
