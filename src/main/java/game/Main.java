@@ -40,7 +40,9 @@ import utils.SaveManager;
  * @version 1.0
  */
 public class Main extends Application {
+    /** Tiles are 60x60 pixels. */
     private static final int TILE_SIZE = 60;
+    /** List of level files. */
     private static final String[] LEVEL_FILES = {
             "src/main/resources/levels/level1.txt",
             "src/main/resources/levels/level2.txt",
@@ -49,22 +51,32 @@ public class Main extends Application {
             "src/main/resources/levels/level5.txt",
             "src/main/resources/levels/ItemTesting.txt"
     };
+    /** Window width size. */
     private static final int WINDOW_WIDTH = 1024;
+    /** Window height size. */
     private static final int WINDOW_HEIGHT = 768;
-
+    /** Primary stage of the application. */
     private Stage primaryStage;
+    /** Referencing to player profile manager class. */
     private PlayerProfileManager playerProfileManager;
+    /** Referencing to the current player profile. */
     private PlayerProfile currentPlayerProfile;
-
+    /** The game engine. */
     private GameEngine engine;
+    /** The game canvas. */
     private GameCanvas gameCanvas;
+    /** Canvas for the game overlay. */
     private Canvas canvas;
+    /** Animation timer for the game loop. */
     private AnimationTimer gameLoop;
-
+    /** Label for the score. */
     private Label scoreLabel;
+    /** Label for the time. */
     private Label timeLabel;
+    /** Index of the current level. */
     private int currentLevelIndex = 0;
-    private StackPane gameStack; // Store to pass to checkGameState
+    /** Store to pass to checkGameState. */
+    private StackPane gameStack;
 
     /**
      * Starts the application.
@@ -114,7 +126,7 @@ public class Main extends Application {
         });
 
         HBox newProfileBox = createNewProfileBox(profileSelector);
-        VBox buttonsBox = createMenuButtons(levelSelector);
+        VBox buttonsBox = createMenuButtons();
 
         root.getChildren().addAll(title, profileSelector,
                 newProfileBox, buttonsBox);
@@ -182,10 +194,9 @@ public class Main extends Application {
 
     /**
      * Creates the buttons for the main menu.
-     * @param levelSelector ComboBox containing the levels.
      * @return the buttons.
      */
-    private VBox createMenuButtons(ComboBox<String> levelSelector) {
+    private VBox createMenuButtons() {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
         Button playBtn = createStyledButton("PLAY");
@@ -204,7 +215,8 @@ playBtn.setOnAction(e -> {
     }
 /**
  * Shows the Level Select screen.
- * The player can choose a level (up to highest unlocked) and view highscores.
+ * The player can choose a level
+ * (up to the highest unlocked) and view highscores.
  */
 private void showLevelSelectScreen() {
 
@@ -240,10 +252,11 @@ private void showLevelSelectScreen() {
     highscoresList.setPrefWidth(300);
     highscoresList.setPrefHeight(300);
 
-    final int[] selectedLevelIndex = { -1 };
+    final int[] selectedLevelIndex = {-1};
 
     // When a level is selected, load highscores
-    levelList.getSelectionModel().selectedIndexProperty().addListener((obs, oldVal, newVal) -> {
+    levelList.getSelectionModel().selectedIndexProperty()
+            .addListener((obs, oldVal, newVal) -> {
         if (newVal.intValue() >= 0) {
             selectedLevelIndex[0] = newVal.intValue();
             updateHighscoresList(highscoresList, selectedLevelIndex[0]);
@@ -277,12 +290,14 @@ private void showLevelSelectScreen() {
 }
 /**
  * Updates the highscore list for a selected level.
+ * @param list ListView to update.
+ * @param levelIndex Index of the selected level.
  */
 private void updateHighscoresList(ListView<String> list, int levelIndex) {
     list.getItems().clear();
 
     // Text-file-based highscores
-    HSTable table = HSTable.loadForLevel(levelIndex + 1); // level numbers are 1-based
+    HSTable table = HSTable.loadForLevel(levelIndex + 1);
     List<ScoreEntry> scores = table.getTopScores();
 
     if (scores.isEmpty()) {
@@ -331,7 +346,8 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
     }
 
     /**
-     * Selects the profile from the combobox and updates the currentPlayerProfile.
+     * Selects the profile from the combobox
+     * and updates the currentPlayerProfile.
      * @param box ComboBox containing the profiles.
      * @return true if the profile was successfully selected, false otherwise.
      */
@@ -423,9 +439,9 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
     }
 
     /**
-     * Initialises the game engine for the current level. It loads the level data,
-     * creates a new instance of the game engine, and sets up the game canvas with
-     * level's width and height.
+     * Initialises the game engine for the current level.
+     * It loads the level data, creates a new instance of the game engine,
+     * and sets up the game canvas with level's width and height.
      *
      * @throws IOException if there is an error while loading the level data.
      */
@@ -512,24 +528,23 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
 
             switch (event.getCode()) {
-
                 case F5 -> {
                     SaveManager.saveGame(engine, "savegame.dat");
                     System.out.println("Game saved!");
                 }
-
                 case F9 -> {
                     GameEngine loaded = SaveManager.loadGame("savegame.dat");
                     if (loaded != null) {
                         engine = loaded;
                         render();
                         updateHUD();
-                        canvas.setWidth(engine.getLevel().getWidth() * TILE_SIZE);
-                        canvas.setHeight(engine.getLevel().getHeight() * TILE_SIZE);
+                        canvas.setWidth(engine.getLevel().getWidth()
+                                * TILE_SIZE);
+                        canvas.setHeight(engine.getLevel().getHeight()
+                                * TILE_SIZE);
                         System.out.println("Game loaded!");
                     }
                 }
-
                 default -> engine.handleInput(event.getCode());
             }
         });
