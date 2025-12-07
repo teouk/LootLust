@@ -9,8 +9,8 @@ import utils.Direction;
  * @version 1.0
  */
 public class Player extends Entity {
+    /** Player score. */
     private int score;
-
     /**
      * Constructs a player entity.
      * @param x Coordinate on the x-axis.
@@ -29,12 +29,16 @@ public class Player extends Entity {
         return score;
     }
 
+    /**
+     * Sets player's score.
+     * @param score New score.
+     */
     public void setScore(int score) { // Needed for SaveManager
         this.score = score;
     }
 
     /**
-     * Increases player's score by given amount.
+     * Increases a player's score by a given amount.
      * @param points Amount to increase score by.
      */
     public void addScore(int points) {

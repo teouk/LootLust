@@ -7,6 +7,8 @@ import utils.Direction;
 import java.util.*;
 
 public class SmartThief extends NPC {
+    /** Smarter Thief movement counter. */
+    private int tickCounter = 0;
     /**
      * Constructs a Smart Thief entity.
      * @param x location on the x-axis
@@ -56,7 +58,8 @@ public class SmartThief extends NPC {
                         && !visited[nextX][nextY]) {
                     // Checks if the next tile is a target.
                     if (isTarget(level, nextX, nextY, validLoot)) {
-                        return current.firstMove; // Returns the first move found.
+                        // Returns the first move found.
+                        return current.firstMove;
                     }
 
                     visited[nextX][nextY] = true;
@@ -81,8 +84,8 @@ public class SmartThief extends NPC {
                                 int currentY,
                                 int nextX,
                                 int nextY) {
-        if (nextX < 0 || nextX >= level.getWidth() ||
-                nextY < 0 || nextY >= level.getHeight()) {
+        if (nextX < 0 || nextX >= level.getWidth()
+                || nextY < 0 || nextY >= level.getHeight()) {
             return false;
         }
 
@@ -112,12 +115,11 @@ public class SmartThief extends NPC {
             }
         }
 
-        // Checks if the thief is on the same tile as any other item such as bomb or gate.
+        // Checks if the thief is on the same tile as any other item
         Item item = level.getItemAt(nextX, nextY);
-        if (item instanceof Bomb || (item instanceof Gate && !((Gate) item).isOpen())) {
-            return false;
-        }
-        return true;
+        return !(item instanceof Bomb)
+                && (!(item instanceof Gate)
+                || ((Gate) item).isOpen());
     }
 
     /**
@@ -134,7 +136,8 @@ public class SmartThief extends NPC {
             }
         }
         if (!validMoves.isEmpty()) {
-            Direction randomMove = validMoves.get((int) (Math.random() * validMoves.size()));
+            Direction randomMove =
+                    validMoves.get((int) (Math.random() * validMoves.size()));
             this.x += randomMove.getDx();
             this.y += randomMove.getDy();
             this.direction = randomMove;
@@ -142,7 +145,8 @@ public class SmartThief extends NPC {
     }
 
     /**
-     * Checks if there is any loot remaining in the level and its type is either Loot or Lever.
+     * Checks if there is any loot remaining in the level
+     * and its type is either Loot or Lever.
      * @param level current level
      * @return true if there is any loot remaining, false otherwise
      */
@@ -159,18 +163,14 @@ public class SmartThief extends NPC {
         return false;
     }
 
+    /**
+     * Represents a node used for pathfinding in the SmartThief class.
+     * @param x the x-coordinate of the node
+     * @param y the y-coordinate of the node
+     * @param firstMove the initial direction taken to reach this node
+     */
+    private record Node(int x, int y, Direction firstMove) {
 
-    // This class is used to store the nodes in the BFS algorithm.
-    private static class Node {
-        int x;
-        int y;
-        Direction firstMove;
-
-        Node(int x, int y, Direction firstMove) {
-            this.x = x;
-            this.y = y;
-            this.firstMove = firstMove;
-        }
     }
 
     /**
@@ -178,7 +178,8 @@ public class SmartThief extends NPC {
      * @param level current level
      * @param x coordinate x of item
      * @param y coordinate y of item
-     * @param validLoot true if the target must be loot or lever, false otherwise
+     * @param validLoot true if the target must be loot or lever,
+     *                 false otherwise
      * @return true if the tile is a valid target, false otherwise
      */
     private boolean isTarget(Level level, int x, int y, boolean validLoot) {
@@ -187,13 +188,12 @@ public class SmartThief extends NPC {
             return false;
         }
         if (validLoot) {
-            return item instanceof Loot || item instanceof Lever || item instanceof Clocks;
+            return item instanceof Loot
+                    || item instanceof Lever
+                    || item instanceof Clocks;
         }
         return item instanceof Door;
     }
-
-    private int moveCooldown = 2;   // Smart Thief moves every 2 NPC ticks slower
-    private int tickCounter = 0;
 
     /**
      * Moves the Smart Thief towards the target using the BFS algorithm.
@@ -201,9 +201,9 @@ public class SmartThief extends NPC {
      */
     @Override
     public void move(Level level) {
-
         // slower movement handler
         tickCounter++;
+        int moveCooldown = 2;
         if (tickCounter < moveCooldown) {
             return;
         }
