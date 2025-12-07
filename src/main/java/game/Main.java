@@ -87,21 +87,56 @@ public class Main extends Application {
         root.setPadding(new Insets(50));
         root.setAlignment(Pos.CENTER);
         root.setStyle("-fx-background-color: #2c3e50;");
+        root.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 
+        //Profile selector
         Text title = createTitle();
-
         ComboBox<String> profileSelector = new ComboBox<>();
         refreshProfileList(profileSelector);
         profileSelector.setPromptText("Select Profile");
 
+        //Level selector
+        ComboBox<String> levelSelector = new ComboBox<>();
+        levelSelector.setPromptText("Select Level");
+        //Disable level selector until a profile is selected
+        levelSelector.setDisable(true);
+
+        // Update Level Selector when Profile is changed
+        profileSelector.setOnAction(e -> {
+            if (selectProfile(profileSelector)) {
+                levelSelector.setDisable(false);
+                updateLevelSelector(levelSelector);
+            }
+        });
+
         HBox newProfileBox = createNewProfileBox(profileSelector);
-        VBox buttonsBox = createMenuButtons(profileSelector);
+        VBox buttonsBox = createMenuButtons(levelSelector);
 
         root.getChildren().addAll(title, profileSelector,
                 newProfileBox, buttonsBox);
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
+    }
+
+    /**
+     * Updates the level selector with the highest available level.
+     * @param levelSelector ComboBox to update.
+     */
+    private void updateLevelSelector(ComboBox<String> levelSelector) {
+        levelSelector.getItems().clear();
+        int maxLevelIndex = currentPlayerProfile.getHighestLevel();
+
+        // Cap the total number of files
+        if (maxLevelIndex >= LEVEL_FILES.length) {
+            maxLevelIndex = LEVEL_FILES.length - 1;
+        }
+
+        for (int i = 0; i <= maxLevelIndex; i++) {
+            levelSelector.getItems().add("Level " + (i + 1));
+        }
+        // Default to the highest available level
+        levelSelector.getSelectionModel().select(maxLevelIndex);
     }
 
     /**
@@ -143,34 +178,25 @@ public class Main extends Application {
 
     /**
      * Creates the buttons for the main menu.
-     * @param profileSelector ComboBox containing the profiles.
+     * @param levelSelector ComboBox containing the levels.
      * @return the buttons.
      */
-    private VBox createMenuButtons(ComboBox<String> profileSelector) {
+    private VBox createMenuButtons(ComboBox<String> levelSelector) {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
-
-        Button newGameBtn = createStyledButton("NEW GAME");
-        newGameBtn.setOnAction(e -> {
-            if (selectProfile(profileSelector)) {
-                startGame(0);
+        Button playBtn = createStyledButton("PLAY");
+        playBtn.setOnAction(e -> {
+            // It checks 'currentPlayerProfile' directly, which is set by the profileSelector
+            if (currentPlayerProfile != null && levelSelector.getValue() != null) {
+                int selectedIndex = levelSelector.getSelectionModel().getSelectedIndex();
+                startGame(selectedIndex);
+            } else {
+                new Alert(Alert.AlertType.WARNING, "Select Profile and Level first!").show();
             }
         });
-
-        Button loadGameBtn = createStyledButton("LOAD GAME");
-        loadGameBtn.setOnAction(e -> {
-            if (selectProfile(profileSelector)) {
-                int levelToLoad =
-                        Math.min(currentPlayerProfile.getHighestLevel(),
-                                LEVEL_FILES.length - 1);
-                startGame(levelToLoad);
-            }
-        });
-
         Button exitBtn = createStyledButton("EXIT");
         exitBtn.setOnAction(e -> primaryStage.close());
-
-        box.getChildren().addAll(newGameBtn, loadGameBtn, exitBtn);
+        box.getChildren().addAll(playBtn, exitBtn);
         return box;
     }
 
@@ -430,9 +456,11 @@ public class Main extends Application {
      */
     private void checkGameState() {
         GameEngine.GameState state = engine.getState();
+
         if (state == GameEngine.GameState.WON) {
             gameLoop.stop();
             currentPlayerProfile.updateHighestLevel(currentLevelIndex + 1);
+            playerProfileManager.saveProfiles();
             showGameOverOverlay(true);
         } else if (state == GameEngine.GameState.LOST) {
             gameLoop.stop();
