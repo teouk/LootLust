@@ -1,40 +1,74 @@
 package player;
+
 /**
- * Represents Player Profiles. Stores progression and identifiers.
- * Used in Highscore table, as well as saving/loading individual progress.
+ * Represents a player's profile within the game.
  * 
+ * A profile stores the player's unique identifier, display name,
+ * and their highest level reached. This information is used for
+ * progression tracking, saving/loading data, and highscore tables.
+ *
  * @author Riordan Williams
+ * @version 1.0
  */
-
-
-/*Basic implementation done, will figure out persistence soon.*/
 public class PlayerProfile {
 
+    /** Unique identifier for the player. */
     private final String playerID;
+
+    /** Display name chosen by the player. */
     private final String playerName;
+
+    /** The highest level reached by this player. */
     private int highestLevel;
 
+    /**
+     * Constructs a new {@code PlayerProfile} with the given ID and name.
+     * The highest level defaults to 0 until updated.
+     *
+     * @param playerID   the unique ID associated with this player
+     * @param playerName the display name of the player
+     */
     public PlayerProfile(String playerID, String playerName) {
         this.playerID = playerID;
         this.playerName = playerName;
         this.highestLevel = 0;
     }
 
+    /**
+     * Returns the unique identifier of this player.
+     *
+     * @return the player ID
+     */
     public String getPlayerID() {
         return playerID;
     }
 
+    /**
+     * Returns the display name of the player.
+     *
+     * @return the player's name
+     */
     public String getPlayerName() {
         return playerName;
     }
 
+    /**
+     * Returns the highest level reached by the player.
+     *
+     * @return the highest level achieved
+     */
     public int getHighestLevel() {
         return highestLevel;
     }
 
-    //Update highest level if current level higher.
+    /**
+     * Updates the highest level reached by the player,
+     * but only if the provided level is greater than the current one.
+     *
+     * @param level the new level achieved
+     */
     public void updateHighestLevel(int level) {
-            if (level > this.highestLevel) {
+        if (level > this.highestLevel) {
             this.highestLevel = level;
         }
     }

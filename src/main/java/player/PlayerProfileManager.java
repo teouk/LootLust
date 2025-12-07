@@ -1,10 +1,4 @@
 package player;
-/**
- * Manages Player profiles, supporting creation, removal, and selection.
- * 
- * 
- * @author Riordan Williams
- */
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -14,20 +8,41 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
-/*Basic methods implemented, will expand on persistence soon. Figuring out how it works in Java. */
 
+/**
+ * Manages all {@link PlayerProfile} objects in the game.  
+ * 
+ * This class supports creating, removing, saving, loading, and selecting player profiles.
+ * Profiles are stored in a simple text file (<code>profiles.txt</code>) for persistence.
+ * 
+ *
+ * @author Riordan Williams
+ * @version 1.2
+ */
 public class PlayerProfileManager {
 
+    /** List of all loaded player profiles. */
     private final List<PlayerProfile> profiles;
+
+    /** Name of the file where profile data is stored. */
     private static final String PROFILE_FILE = "profiles.txt";
 
-    //constructor
+    /**
+     * Constructs a new {@code PlayerProfileManager} and automatically loads
+     * previously saved player profiles from disk.
+     */
     public PlayerProfileManager() {
         this.profiles = new ArrayList<>();
         loadProfiles();
-
     }
-    //Adds new profile to the List.
+
+    /**
+     * Creates and adds a new player profile if the given ID does not already exist.
+     * After adding, profiles are saved to disk.
+     *
+     * @param playerID   the unique identifier for the player
+     * @param playerName the display name of the player
+     */
     public void addProfile(String playerID, String playerName) {
         if (selectProfile(playerID) == null) {
             PlayerProfile profile = new PlayerProfile(playerID, playerName);
@@ -35,7 +50,14 @@ public class PlayerProfileManager {
             saveProfiles();
         }
     }
-    //Removes profiles matching playerID
+
+    /**
+     * Removes an existing player profile based on its unique ID.
+     * If a profile is removed, the updated list is saved to disk.
+     *
+     * @param playerID the ID of the profile to remove
+     * @return {@code true} if a profile was removed; {@code false} otherwise
+     */
     public boolean removeProfile(String playerID) {
         boolean removed = profiles.removeIf(p -> p.getPlayerID().equals(playerID));
         if (removed) {
@@ -44,7 +66,12 @@ public class PlayerProfileManager {
         return removed;
     }
 
-    //Checks list for matching PlayerID, returns null if not found.
+    /**
+     * Searches for a profile by its unique player ID.
+     *
+     * @param playerID the ID of the profile to search for
+     * @return the matching {@code PlayerProfile}, or {@code null} if none exists
+     */
     public PlayerProfile selectProfile(String playerID) {
         for (PlayerProfile profile : profiles) {
             if (profile.getPlayerID().equals(playerID)) {
@@ -55,7 +82,8 @@ public class PlayerProfileManager {
     }
 
     /**
-     * Saves profiles to profiles.txt
+     * Saves all player profiles to disk in a comma-separated format.
+     * Each line contains: {@code playerID,playerName,highestLevel}
      */
     public void saveProfiles() {
         try (PrintWriter out = new PrintWriter(new FileWriter(PROFILE_FILE))) {
@@ -68,7 +96,11 @@ public class PlayerProfileManager {
     }
 
     /**
-     * Loads profiles from profiles.txt
+     * Loads player profiles from {@code profiles.txt}.  
+     * 
+     * If the file does not exist, the method returns quietly.
+     * If profiles are found, they are reconstructed and added to the list.
+     * 
      */
     private void loadProfiles() {
         profiles.clear();
@@ -85,7 +117,6 @@ public class PlayerProfileManager {
                     int level = Integer.parseInt(parts[2]);
 
                     PlayerProfile p = new PlayerProfile(id, name);
-                    // Manually set the level by "updating" it from 0 to the saved value
                     p.updateHighestLevel(level);
                     profiles.add(p);
                 }
@@ -95,9 +126,14 @@ public class PlayerProfileManager {
         }
     }
 
-    //lists profiles
+    /**
+     * Returns a list of all player profiles currently stored.
+     * 
+     * A defensive copy is returned to prevent external modification.
+     *
+     * @return a new {@code List} containing all profiles
+     */
     public List<PlayerProfile> listProfiles() {
         return new ArrayList<>(profiles);
     }
 }
-
