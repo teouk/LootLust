@@ -6,15 +6,34 @@ import entity.SmartThief;
 import model.Level;
 import utils.Colours;
 
+/**
+ * Represents a lever item placed on the board.
+ * When activated by a player or smart thief, the lever removes all gates
+ * that share the same colour. Once used, the lever is removed permanently.
+ *
+ * <p>This provides the colour–based unlocking mechanic: a red lever only
+ * opens red gates, a green lever opens green gates, and so on.</p>
+ *
+ * @author yousif
+ * @version 1.0
+ */
 public class Lever extends Item {
 
     private Colours colours;
 
+    /**
+     * Creates a coloured lever positioned on the grid.
+     *
+     * @param x grid x-coordinate
+     * @param y grid y-coordinate
+     * @param colours the colour this lever matches
+     */
     public Lever(int x, int y, Colours colours) {
         super(x, y);
         this.colours = colours;
     }
 
+    //GETTER
     public Colours getColours() {
         return colours;
     }
@@ -39,20 +58,26 @@ public class Lever extends Item {
             return base + "greenLever.png";
         }
 
-        // in case other colours slip in
+        // default fallback
         return base + "redlever.png";
     }
 
-
+    /**
+     * Defines how the lever reacts when interacted with.
+     * If a player or smart thief reaches the lever, all gates of the same colour
+     * are removed from the level, and the lever itself is also removed.
+     *
+     * @param entity the interacting entity
+     * @param level the current game level
+     */
     @Override
     public void interact(Entity entity, Level level) {
-        // If this lever has already been used or destroyed, do nothing
         if (isCollected()) {
             return;
         }
 
         if (entity instanceof Player || entity instanceof SmartThief) {
-            // Remove all gates with the same colour as this lever
+            // Remove all gates with matching colour
             for (Item item : new java.util.ArrayList<>(level.getItems())) {
                 if (item instanceof Gate gate &&
                         gate.getColour() != null &&
@@ -62,9 +87,8 @@ public class Lever extends Item {
                 }
             }
 
-            // Remove this lever as well
+            // Remove lever after use
             level.removeItem(this);
         }
     }
 }
-

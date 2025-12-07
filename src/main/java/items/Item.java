@@ -7,28 +7,25 @@ import model.Level;
 import java.io.FileInputStream;
 
 /**
+ * Represents a generic game item located on the map.
+ * Items may be collectable or react to interaction within a level.
+ * This class provides shared properties and behaviour for all item types.
  *
- *Represents a generic game item.
- *Items can have an image and may be collectable by the player.
- *
- * @author yousif ageel
+ * @author yousif
  * @version 1.0
  */
-
 public abstract class Item {
     protected boolean isCollectable;
     protected String objImg;
-    // I need these for the map
     protected int x;
     protected int y;
     protected boolean collected;
     protected Image sprite;
 
     /**
-     * To place items in specified coordinates for the map.
-     *
-     * @param x width
-     * @param y height
+     * Creates an item at a specific grid position.
+     * @param x the horizontal coordinate
+     * @param y the vertical coordinate
      */
     public Item(int x, int y) {
         this.x = x;
@@ -36,20 +33,18 @@ public abstract class Item {
         this.collected = false;
     }
 
-
     /**
-     * Constructs a new Item.
-     *
-     * @param isCollectable true if the item can be collected by the player.
-     * @param objImg path or name of the item's image.
+     * Creates an item with a collectable state and image path.
+     * @param isCollectable true if the item can be collected
+     * @param objImg the sprite path for the item
      */
     public Item (boolean isCollectable, String objImg){
-        this.isCollectable = false;
-        this.objImg = "";
+        this.isCollectable = isCollectable;
+        this.objImg = objImg;
+        this.collected = false;
     }
 
-
-    // normal setters and getters
+    //GETTERS & SETTERS
     public boolean getIsCollectable() {
         return isCollectable;
     }
@@ -90,6 +85,10 @@ public abstract class Item {
         this.collected = collected;
     }
 
+    /**
+     * Returns the item's sprite image, loading it when first accessed.
+     * @return the sprite image or null if unavailable
+     */
     public Image getSprite() {
         if (sprite == null) {
             loadSprite();
@@ -97,6 +96,10 @@ public abstract class Item {
         return sprite;
     }
 
+    /**
+     * Loads the sprite image from its configured file path.
+     * Called internally when first needed.
+     */
     protected void loadSprite() {
         try {
             String spritePath = getSpritePath();
@@ -109,9 +112,29 @@ public abstract class Item {
         }
     }
 
+    /**
+     * Returns a short symbol representation for display or debugging.
+     * @return the item symbol
+     */
     public abstract String getSymbol();
+
+    /**
+     * Indicates whether this item can be collected.
+     * @return true if collectable
+     */
     public abstract boolean isCollectable();
+
+    /**
+     * Returns the file path of this item's sprite for rendering.
+     * @return the sprite file path
+     */
     protected abstract String getSpritePath();
+
+    /**
+     * Defines how the item reacts when an entity interacts with it.
+     * @param entity the interacting entity
+     * @param level the current game level
+     */
     public abstract void interact(Entity entity, Level level);
 
 }

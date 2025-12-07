@@ -1,35 +1,29 @@
 package items;
 
-
 import entity.Entity;
-import entity.NPC;
 import entity.Player;
 import entity.SmartThief;
 import model.Level;
 import utils.CoinType;
 
 /**
- * Represents a game loot item that the player can collect to gain currency or value.
- * Some loot items may require the player to reach a specific level before they
- * become collectible.
+ * Represents a loot item that can be collected by the player or stolen by NPCs.
+ * Loot increases a player's score based on a coin type value.
  *
- * <p>Example: A loot that gives gold coins but is only available after level 3.</p>
- *
- * @author yousif ageel
+ * @author yousif
  * @version 1.0
  */
-
-
 public class Loot extends Item {
+
     private float price;
     private CoinType coinType;
 
-
     /**
-     * Constructs a loot item.
-     *
-     * @param price         value provided by the loot.
-     * @param coinType      type of currency this loot provides.
+     * Creates a loot item with a collectable state and sprite reference.
+     * @param isCollectable true if this loot may be collected
+     * @param objImg the sprite reference
+     * @param price the score value provided by this loot
+     * @param coinType the type of currency associated with this loot
      */
     public Loot(boolean isCollectable, String objImg, float price, CoinType coinType) {
         super(isCollectable, objImg);
@@ -37,12 +31,19 @@ public class Loot extends Item {
         this.coinType = coinType;
     }
 
+    /**
+     * Creates a loot item positioned on the grid.
+     * @param x grid x-coordinate
+     * @param y grid y-coordinate
+     * @param coinType the type of coin this loot represents
+     */
     public Loot(int x, int y, CoinType coinType) {
         super(x, y);
         this.coinType = coinType;
     }
 
-    //normal setters and getters
+    // GETTERS & SETTERS
+
     public float getPrice() {
         return price;
     }
@@ -59,6 +60,10 @@ public class Loot extends Item {
         this.coinType = coinType;
     }
 
+    /**
+     * Returns the score value provided by this loot.
+     * @return score value based on the coin type
+     */
     public int getValue() {
         return coinType.getValue();
     }
@@ -78,18 +83,24 @@ public class Loot extends Item {
         return getCoinType().getSpritePath();
     }
 
+    /**
+     * Defines behaviour when a player or NPC interacts with this loot.
+     * Players collect the loot and gain score; smart thieves steal it.
+     * @param entity the interacting entity
+     * @param level the current game level
+     */
     @Override
     public void interact(Entity entity, Level level) {
         if (isCollected()) {
             return;
         }
+
         if (entity instanceof Player player) {
             player.addScore(getValue());
-            System.out.println("Player collected loot! Score: " + player.getScore());
             setCollected(true);
             level.removeItem(this);
-        } else if (entity instanceof SmartThief) {
-            System.out.println("Thief stole the loot!");
+        }
+        else if (entity instanceof SmartThief) {
             setCollected(true);
             level.removeItem(this);
         }

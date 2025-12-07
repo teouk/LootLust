@@ -5,9 +5,12 @@ import model.Level;
 import model.Tile;
 
 /**
- * Represents a bomb item in the game that can explode.
- * The explosion extends horizontally & vertically, stops at gates/doors,
- * and can chain into other bombs.
+ * Represents a bomb item that can be triggered and then explode.
+ * The explosion extends horizontally and vertically, stops at gates/doors,
+ * and can trigger other bombs in a chain reaction.
+ *
+ * @author yousif
+ * @version 1.0
  */
 public class Bomb extends Item {
 
@@ -20,12 +23,20 @@ public class Bomb extends Item {
     private Integer triggerTimeRemaining;
 
     /**
-     *  not really used, but kept for compatibility
+     * Creates a bomb with a collectable state and image reference.
+     * (Not normally used, kept for compatibility.)
+     * @param isCollectable whether this bomb is collectable
+     * @param objImg the sprite path
      */
     public Bomb(boolean isCollectable, String objImg) {
         super(isCollectable, objImg);
     }
 
+    /**
+     * Creates a bomb positioned on the grid with a 3-second countdown.
+     * @param x grid x-coordinate
+     * @param y grid y-coordinate
+     */
     public Bomb(int x, int y) {
         super(x, y);
         this.explosiveRadius = 0;      // 0 = full line until edge of map
@@ -37,7 +48,8 @@ public class Bomb extends Item {
     }
 
     /**
-     * Simulates visual change on explosion if needed.
+     * Simulates a visual change on explosion by updating the image path.
+     * @param objImg the new sprite path
      */
     public void explode(String objImg) {
         setObjImg(objImg);
@@ -78,7 +90,8 @@ public class Bomb extends Item {
     }
 
     /**
-     * Mark the bomb as triggered and remember the level time at this moment.
+     * Marks the bomb as triggered and records the level time at this moment.
+     * @param level the current level
      */
     public void trigger(Level level) {
         if (!triggered && !exploded) {
@@ -89,8 +102,9 @@ public class Bomb extends Item {
     }
 
     /**
-     * Called once per game tick by GameEngine.
-     * Uses the Level's timeRemaining to implement a 3-second countdown.
+     * Updates the bomb countdown using the level's remaining time.
+     * After 3 seconds have passed since triggering, the bomb explodes.
+     * @param level the current level
      */
     public void tick(Level level) {
         if (!triggered || exploded) {
@@ -122,6 +136,7 @@ public class Bomb extends Item {
      * Handles the bomb explosion logic in the level.
      * Marks the bomb as exploded and removes it from the level,
      * then propagates the blast in four directions.
+     * @param level the current level
      */
     public void explode(Level level) {
         if (exploded) {
@@ -141,12 +156,8 @@ public class Bomb extends Item {
         propagateExplosion(level, originX, originY, 0, -1);  // up
     }
 
-    /**
-     * Propagates the explosion in a single direction until:
-     * - we go out of bounds
-     * - we exceed the explosive radius (if > 0)
-     * - we hit an indestructible item (Door / Gate)
-     */
+    // Propagates the explosion in one direction until out of bounds,
+    // radius exceeded, or an indestructible item is hit.
     private void propagateExplosion(Level level, int startX, int startY, int dx, int dy) {
         int step = 0;
         int x = startX + dx;
@@ -191,7 +202,6 @@ public class Bomb extends Item {
         return objImg;
     }
 
-
     @Override
     public String getSymbol() {
         if (exploded) {
@@ -204,6 +214,7 @@ public class Bomb extends Item {
         }
     }
 
+    // Updates the bomb sprite depending on how much time is left.
     private void updateSpriteForCountdown() {
         if (!triggered || exploded) return;
 
@@ -219,16 +230,16 @@ public class Bomb extends Item {
         sprite = null; // force reload on next render
     }
 
-
     @Override
     public boolean isCollectable() {
         return false;
     }
 
     /**
-     * If something tries to interact with the bomb directly
-     * (e.g. entity on the same tile), we trigger it.
-     * In practice, the GameEngine also triggers bombs from adjacent tiles.
+     * Reacts to direct interaction with the bomb.
+     * If the bomb is not yet triggered, interaction will start its countdown.
+     * @param entity the interacting entity
+     * @param level the current level
      */
     @Override
     public void interact(Entity entity, Level level) {

@@ -7,11 +7,14 @@ import entity.SmartThief;
 import model.Level;
 
 /**
- * Represents a door within the game.
- * A door can optionally function as an exit point for the player and may be locked by the gate.
- * <p>By default, doors are considered exit doors until levers are destroyed by bomb.</p>
+ * Represents a door within the game. A door can act as an exit point for the
+ * player and determines whether the level is won or lost depending on game state.
  *
- * @author yousif ageel
+ * <p>A player wins by reaching the door after collecting all required items.
+ * A smart thief can cause the player to lose if the thief reaches the door
+ * after time expires or all items have been collected.</p>
+ *
+ * @author yousif
  * @version 1.0
  */
 public class Door extends Item {
@@ -19,27 +22,26 @@ public class Door extends Item {
     private boolean isExit = true;
     private boolean isLocked;
 
-
     /**
-     * Constructs a door item.
-     *
+     * Creates a door with a collectable state and sprite reference.
+     * (Not normally used, kept for compatibility.)
+     * @param isCollectable ignored for doors
+     * @param objImg the sprite reference
      */
     public Door(boolean isCollectable, String objImg) {
         super(isCollectable, objImg);
     }
 
-//    public Door(int x, int y) {
-//        super(false, "images/items/door.png");
-//    }
-
     /**
-     * To get location of the door.
-     * @param x width
-     * @param y height
+     * Creates a door positioned on the grid.
+     * @param x grid x-coordinate
+     * @param y grid y-coordinate
      */
     public Door(int x, int y) {
         super(x, y);
     }
+
+    //GETTERS & SETTERS
 
     public boolean isExit() {
         return isExit;
@@ -72,9 +74,17 @@ public class Door extends Item {
         return false;
     }
 
+    /**
+     * Defines how the door reacts when interacted with.
+     * - Player wins if all required items are collected and time has not expired.
+     * - Smart thieves trigger a loss if they reach the door after time expires
+     *   or after all items are collected.
+     *
+     * @param entity the interacting entity
+     * @param level the current game level
+     */
     @Override
     public void interact(Entity entity, Level level) {
-        // Door is never "collected"
         if (!(entity instanceof Player) && !(entity instanceof NPC)) {
             return;
         }
@@ -84,13 +94,12 @@ public class Door extends Item {
 
         if (entity instanceof Player) {
             if (allItemsCollected && !timeExpired) {
-                level.triggerWin(); // Player wins
+                level.triggerWin();
             }
-            // If player steps on door but not all items collected → nothing happens
         }
         else if (entity instanceof SmartThief) {
             if (allItemsCollected || timeExpired) {
-                level.triggerLoss(); // NPC causes loss
+                level.triggerLoss();
             }
         }
     }

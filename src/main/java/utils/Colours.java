@@ -1,5 +1,17 @@
 package utils;
 
+/**
+ * Represents the available tile and item colours used in the game.
+ * Each colour defines:
+ *  - a character code for map representation
+ *  - a visual colour used when rendering in JavaFX
+ *
+ * Colours are used by tiles, gates, levers, and NPC logic.
+ * Matching colours determine movement rules and unlocking mechanics.
+ *
+ * @author teoman
+ * @version 1.0
+ */
 public enum Colours {
     RED('R'),
     GREEN('G'),
@@ -13,6 +25,8 @@ public enum Colours {
     Colours(char code) {
         this.code = code;
     }
+
+    //Getters
 
     public char getCode() {
         return code;
