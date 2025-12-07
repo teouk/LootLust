@@ -22,12 +22,17 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyEvent;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.scene.layout.StackPane;
 import model.Level;
 import player.PlayerProfile;
 import player.PlayerProfileManager;
 import java.io.IOException;
 import java.util.List;
 import utils.SaveManager;
+
 
 /**
  * Main class of the game.
@@ -71,7 +76,8 @@ public class Main extends Application {
         this.playerProfileManager = new PlayerProfileManager();
         this.gameCanvas = new GameCanvas();
 
-        primaryStage.setTitle("Jewel Chase");
+        primaryStage.setFullScreenExitHint("");
+        primaryStage.setTitle("Jewel Chase Group 22");
         showMainMenu();
         primaryStage.show();
     }
@@ -99,6 +105,7 @@ public class Main extends Application {
                 newProfileBox, buttonsBox);
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         primaryStage.setScene(scene);
+        primaryStage.setFullScreen(true);
     }
 
     /**
@@ -289,8 +296,7 @@ public class Main extends Application {
             setupGameLoop(scene);
 
             primaryStage.setScene(scene);
-            primaryStage.centerOnScreen();
-
+            primaryStage.setFullScreen(true);
         } catch (IOException e) {
             e.fillInStackTrace();
             // Handle exception and shows the error message.
@@ -329,6 +335,7 @@ public class Main extends Application {
      */
     private Scene createGameScene() {
         BorderPane gameRoot = new BorderPane();
+        gameRoot.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         gameRoot.setTop(createHUD());
 
         gameStack = new StackPane();

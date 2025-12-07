@@ -2,6 +2,7 @@ package game;
 
 import entity.*;
 import items.*;
+import javafx.scene.Node;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import model.*;
