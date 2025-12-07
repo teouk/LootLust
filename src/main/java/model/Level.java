@@ -7,6 +7,10 @@ import entity.NPC;
 import entity.Player;
 import items.Item;
 
+/**
+ * The Class that holds the code for Creating the different Levels in the game
+ * @author Femi
+ */
 public class Level {
 
     private Tile[][] tiles;
@@ -44,15 +48,6 @@ public class Level {
         }
     }
 
-    public Item getItemAt(int x, int y) {
-        for (Item item : items) {
-            if (item.getX() == x && item.getY() == y && !item.isCollected()) {
-                return item;
-            }
-        }
-        return null;
-    }
-
     public int getWidth() {
         return width;
     }
@@ -73,10 +68,6 @@ public class Level {
         return npcs;
     }
 
-    public void addNPC(NPC npc) {
-        npcs.add(npc);
-    }
-
     public void setNPCs(List<NPC> newNPCs) {
         this.npcs.clear();
         this.npcs.addAll(newNPCs);
@@ -86,12 +77,39 @@ public class Level {
         return items;
     }
 
-    public void addItem(Item item) {
-        items.add(item);
-    }
-
     public int getTimeLimit() {
         return timeLimit;
+    }
+
+    /**
+     * Gets the item at an x, y coordinate in the game
+     * @param x the x value
+     * @param y the y value
+     * @return the item at the index or null if not item present
+     */
+    public Item getItemAt(int x, int y) {
+        for (Item item : items) {
+            if (item.getX() == x && item.getY() == y && !item.isCollected()) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Adds npc to npcs
+     * @param npc the Npc being added 
+     */
+    public void addNPC(NPC npc) {
+        npcs.add(npc);
+    }
+    
+    /**
+     * Adds item to items
+     * @param item the item being added
+     */
+    public void addItem(Item item) {
+        items.add(item);
     }
 
     /**
@@ -136,7 +154,6 @@ public class Level {
     /**
      * Checks whether all required collectible items (e.g., Loot and Levers)
      * have been collected by the player.
-     *
      * @return true if all collectible items have been collected.
      */
     public boolean allRequiredItemsCollected() {
@@ -180,7 +197,10 @@ public class Level {
         return levelCompleted;
     }
 
-    //
+    /**
+     * Called to get the boolean of whether the Level has failed
+     * @return the bool of if the level failed
+     */
     public boolean isLevelFailed() {
         return levelFailed;
     }

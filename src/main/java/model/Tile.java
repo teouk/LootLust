@@ -4,7 +4,10 @@ import java.util.ArrayList;
 
 import javafx.scene.paint.Color;
 import utils.Colours;
-
+/**
+ * The class that is used to create the tile layout of the game
+ * @author Femi
+ */
 public class Tile {
     private int x;
     private int y;
