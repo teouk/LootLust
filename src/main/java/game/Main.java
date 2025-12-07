@@ -20,6 +20,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.scene.control.ListView;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyEvent;
 import model.Level;
@@ -27,6 +28,9 @@ import player.PlayerProfile;
 import player.PlayerProfileManager;
 import java.io.IOException;
 import java.util.List;
+
+import highscores.HSTable;
+import highscores.ScoreEntry;
 import utils.SaveManager;
 
 
@@ -185,20 +189,111 @@ public class Main extends Application {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
         Button playBtn = createStyledButton("PLAY");
-        playBtn.setOnAction(e -> {
-            // It checks 'currentPlayerProfile' directly, which is set by the profileSelector
-            if (currentPlayerProfile != null && levelSelector.getValue() != null) {
-                int selectedIndex = levelSelector.getSelectionModel().getSelectedIndex();
-                startGame(selectedIndex);
-            } else {
-                new Alert(Alert.AlertType.WARNING, "Select Profile and Level first!").show();
-            }
-        });
+playBtn.setOnAction(e -> {
+    if (currentPlayerProfile != null) {
+        showLevelSelectScreen();
+    } else {
+        new Alert(Alert.AlertType.WARNING, "Select a profile first!").show();
+    }
+});
+
         Button exitBtn = createStyledButton("EXIT");
         exitBtn.setOnAction(e -> primaryStage.close());
         box.getChildren().addAll(playBtn, exitBtn);
         return box;
     }
+/**
+ * Shows the Level Select screen.
+ * The player can choose a level (up to highest unlocked) and view highscores.
+ */
+private void showLevelSelectScreen() {
+
+    VBox root = new VBox(20);
+    root.setAlignment(Pos.CENTER);
+    root.setPadding(new Insets(40));
+    root.setStyle("-fx-background-color: #2c3e50;");
+    root.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+
+    // Title
+    Text title = new Text("SELECT LEVEL");
+    title.setFont(Font.font("Arial", FontWeight.BOLD, 40));
+    title.setFill(Color.GOLD);
+
+    // List of levels
+    ListView<String> levelList = new ListView<>();
+    levelList.setPrefWidth(200);
+    levelList.setPrefHeight(300);
+
+    int maxUnlocked = currentPlayerProfile.getHighestLevel();
+
+    // Cap at number of existing levels
+    if (maxUnlocked >= LEVEL_FILES.length) {
+        maxUnlocked = LEVEL_FILES.length - 1;
+    }
+
+    for (int i = 0; i <= maxUnlocked; i++) {
+        levelList.getItems().add("Level " + (i + 1));
+    }
+
+    // Highscore list
+    ListView<String> highscoresList = new ListView<>();
+    highscoresList.setPrefWidth(300);
+    highscoresList.setPrefHeight(300);
+
+    final int[] selectedLevelIndex = { -1 };
+
+    // When a level is selected, load highscores
+    levelList.getSelectionModel().selectedIndexProperty().addListener((obs, oldVal, newVal) -> {
+        if (newVal.intValue() >= 0) {
+            selectedLevelIndex[0] = newVal.intValue();
+            updateHighscoresList(highscoresList, selectedLevelIndex[0]);
+        }
+    });
+
+    // Buttons
+    Button playButton = createStyledButton("PLAY LEVEL");
+    playButton.setOnAction(e -> {
+        if (selectedLevelIndex[0] >= 0) {
+            startGame(selectedLevelIndex[0]);
+        } else {
+            new Alert(Alert.AlertType.WARNING, "Select a level first!").show();
+        }
+    });
+
+    Button backButton = createStyledButton("BACK");
+    backButton.setOnAction(e -> showMainMenu());
+
+    VBox buttons = new VBox(10, playButton, backButton);
+    buttons.setAlignment(Pos.CENTER);
+
+    HBox contentLayout = new HBox(40, levelList, highscoresList, buttons);
+    contentLayout.setAlignment(Pos.CENTER);
+
+    root.getChildren().addAll(title, contentLayout);
+
+    Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+    primaryStage.setScene(scene);
+    primaryStage.setFullScreen(true);
+}
+/**
+ * Updates the highscore list for a selected level.
+ */
+private void updateHighscoresList(ListView<String> list, int levelIndex) {
+    list.getItems().clear();
+
+    // Text-file-based highscores
+    HSTable table = HSTable.loadForLevel(levelIndex + 1); // level numbers are 1-based
+    List<ScoreEntry> scores = table.getTopScores();
+
+    if (scores.isEmpty()) {
+        list.getItems().add("No highscores yet.");
+        return;
+    }
+
+    for (ScoreEntry s : scores) {
+        list.getItems().add(s.getPlayerName() + " - " + s.getScore());
+    }
+}
 
     /**
      * Creates a styled button with a red background and white text.
