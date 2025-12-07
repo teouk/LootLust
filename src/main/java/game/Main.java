@@ -40,6 +40,8 @@ public class Main extends Application {
             "src/main/resources/levels/level1.txt",
             "src/main/resources/levels/level2.txt",
             "src/main/resources/levels/level3.txt",
+            "src/main/resources/levels/level4.txt",
+            "src/main/resources/levels/level5.txt",
             "src/main/resources/levels/ItemTesting.txt"
     };
     private static final int WINDOW_WIDTH = 1024;
