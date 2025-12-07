@@ -12,10 +12,11 @@ import utils.Direction;
  * Always tries to follow the left most path
  */
 public class FloorFollowingThief extends NPC {
-
-    public static final String FLOOR_FOLLOWING_THIEF_SPRITE_PATH =
+    /** Path to the sprite for the floor-following thief. */
+    private static final String FLOOR_FOLLOWING_THIEF_SPRITE_PATH =
             "src/main/resources/images/enemies/Floor_Following_Thief_Down.png";
-    private Colours followColour;
+    /** Colour the thief must follow. */
+    private final Colours followColour;
 
     /**
      * Creates a new floor following thief.
@@ -24,17 +25,23 @@ public class FloorFollowingThief extends NPC {
      * @param directions initial facing direction
      * @param followColour colour of tile thief must follow
      */
-    public FloorFollowingThief(int x, int y, Direction directions, Colours followColour) {
+    public FloorFollowingThief(int x, int y,
+                               Direction directions,
+                               Colours followColour) {
         super(x, y, directions);
         this.followColour = followColour;
     }
 
+    /**
+     * Returns the colour the thief must follow.
+     * @return followColour
+     */
     public Colours getFollowColour() {
         return followColour;
     }
 
     /**
-     * moves the thief one step in the highest priority movement
+     * Moves the thief one step in the highest priority movement.
      * @param level current level
      */
     @Override
@@ -51,13 +58,13 @@ public class FloorFollowingThief extends NPC {
             return;
         }
 
-        //if it can move then try straight next
+        //if it can move, then try straight next
         if (canMoveInto(level, direction)) {
             step(direction);
             return;
         }
 
-        //if it can move then try right next
+        //if it can move, then try right next
         if (canMoveInto(level, right)) {
             direction = right;
             step(direction);
@@ -102,11 +109,19 @@ public class FloorFollowingThief extends NPC {
         y += dir.getDy();
     }
 
-        @Override
+    /**
+     * Returns the entity type.
+     * @return Entity type as a string e.g. "P" for Player.
+     */
+    @Override
     public String getEntityType() {
         return "F";
     }
 
+    /**
+     * Returns the sprite path of the floor-following thief.
+     * @return Sprite path as a string.
+     */
     @Override
     public String getSpritePath() {
         return FLOOR_FOLLOWING_THIEF_SPRITE_PATH;
