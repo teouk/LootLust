@@ -1,2 +1,3 @@
 teo,teo,3
 test,test,2
+te,te,6
