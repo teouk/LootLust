@@ -22,7 +22,7 @@ public class SaveManager {
             System.out.println("Game saved to " + filename);
         } catch (Exception e) {
             System.err.println("Error saving game: " + e.getMessage());
-            e.printStackTrace();
+            e.fillInStackTrace();
         }
     }
 
@@ -58,7 +58,7 @@ public class SaveManager {
             return engine;
         } catch (Exception e) {
             System.err.println("Error loading game: " + e.getMessage());
-            e.printStackTrace();
+            e.fillInStackTrace();
             return null;
         }
     }
@@ -167,9 +167,9 @@ public class SaveManager {
         for (Item item : items) {
             ItemState st = states.stream()
                     .filter(s ->
-                            s.getX() == item.getX() &&
-                                    s.getY() == item.getY() &&
-                                    s.getType().equals(item.getClass().getSimpleName())
+                            s.x() == item.getX() &&
+                                    s.y() == item.getY() &&
+                                    s.type().equals(item.getClass().getSimpleName())
                     )
                     .findFirst()
                     .orElse(null);
@@ -180,22 +180,22 @@ public class SaveManager {
                 continue;
             }
 
-            if (st.isCollected()) {
+            if (st.collected()) {
                 level.removeItem(item);
                 continue;
             }
 
             if (item instanceof Bomb b) {
-                b.setTriggered(st.isTriggered());
-                b.setExploded(st.isExploded());
+                b.setTriggered(st.triggered());
+                b.setExploded(st.exploded());
             }
 
             if (item instanceof Door d) {
-                d.setLocked(st.isLocked());
+                d.setLocked(st.locked());
             }
 
             if (item instanceof Gate g) {
-                g.setOpen(st.isOpen());
+                g.setOpen(st.open());
             }
         }
     }
