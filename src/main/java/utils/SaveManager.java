@@ -6,18 +6,27 @@ import model.Level;
 import entity.*;
 import items.*;
 import model.*;
-
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Utility class for saving and loading game state.
+ * @author James
+ * @version 1.0
+ */
 public class SaveManager {
 
-    // Save game state to file
+    /**
+     * Save the game to file.
+     * @param engine GameEngine to save.
+     * @param filename File path to save to.
+     */
     public static void saveGame(GameEngine engine, String filename) {
         GameData data = captureGameState(engine);
 
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(filename))) {
+        try (ObjectOutputStream out =
+                     new ObjectOutputStream(new FileOutputStream(filename))) {
             out.writeObject(data);
             System.out.println("Game saved to " + filename);
         } catch (Exception e) {
@@ -27,7 +36,11 @@ public class SaveManager {
     }
 
 
-    // Rebuild game from data
+    /**
+     * Load a game from a file.
+     * @param filename File path to load from.
+     * @return Loaded GameEngine, or null if an error occurred.
+     */
     public static GameEngine loadGame(String filename) {
         GameData data = loadGameData(filename);
         if (data == null) {
@@ -64,9 +77,14 @@ public class SaveManager {
     }
 
 
-    // Load game data from file
+    /**
+     * Load game data from a file.
+     * @param filename File path to load from.
+     * @return Loaded GameData, or null if an error occurred.
+     */
     private static GameData loadGameData(String filename) {
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(filename))) {
+        try (ObjectInputStream in =
+                     new ObjectInputStream(new FileInputStream(filename))) {
             return (GameData) in.readObject();
         } catch (Exception e) {
             System.err.println("Could not read save file: " + filename);
@@ -75,7 +93,11 @@ public class SaveManager {
     }
 
 
-    // Capture game state
+    /**
+     * Captures the current game state.
+     * @param engine GameEngine to capture state from.
+     * @return GameData containing the captured state.
+     */
     public static GameData captureGameState(GameEngine engine) {
         GameData data = new GameData();
 
@@ -89,6 +111,51 @@ public class SaveManager {
         data.setScore(player.getScore());
 
         // Save item states
+        List<ItemState> itemStates = getItemStates(engine);
+        data.setItems(itemStates);
+
+        // Save NPC states
+        List<NPCState> npcStates = new ArrayList<>();
+        for (NPC npc : engine.getLevel().getNPCs()) {
+
+            String type = npc.getClass().getSimpleName();
+            int x = npc.getX();
+            int y = npc.getY();
+            Direction direction = npc.getDirection();
+            boolean alive = npc.isAlive();
+            String followColour = null;
+
+            if (npc instanceof FloorFollowingThief f) {
+                followColour = f.getFollowColour().toString();
+            }
+
+            npcStates.add(new NPCState(
+                    type,
+                    x,
+                    y,
+                    direction,
+                    alive,
+                    followColour
+            ));
+
+        }
+        data.setNpcs(npcStates);
+
+        return data;
+    }
+
+    /**
+     * Extracts and constructs a list of
+     * {@code ItemState} objects representing the current states
+     * of all items present in the level
+     * within the provided {@code GameEngine}.
+     *
+     * @param engine the {@code GameEngine}
+     *              containing the current game state and level data
+     * @return a list of {@code ItemState}
+     * objects representing the states of all items in the level
+     */
+    private static List<ItemState> getItemStates(GameEngine engine) {
         List<ItemState> itemStates = new ArrayList<>();
         for (Item item : engine.getLevel().getItems()) {
 
@@ -125,40 +192,16 @@ public class SaveManager {
                     open
             ));
         }
-        data.setItems(itemStates);
-
-        // Save NPC states
-        List<NPCState> npcStates = new ArrayList<>();
-        for (NPC npc : engine.getLevel().getNPCs()) {
-
-            String type = npc.getClass().getSimpleName();
-            int x = npc.getX();
-            int y = npc.getY();
-            Direction direction = npc.getDirection();
-            boolean alive = npc.isAlive();
-            String followColour = null;
-
-            if (npc instanceof FloorFollowingThief f) {
-                followColour = f.getFollowColour().toString();
-            }
-
-            npcStates.add(new NPCState(
-                    type,
-                    x,
-                    y,
-                    direction,
-                    alive,
-                    followColour
-            ));
-
-        }
-        data.setNpcs(npcStates);
-
-        return data;
+        return itemStates;
     }
 
 
-    // Restore all items
+    /**
+     * Restores items from the provided
+     * {@code GameData} to the provided {@code Level}.
+     * @param level the {@code Level} to restore items to
+     * @param data the {@code GameData} containing the item states to restore
+     */
     private static void restoreItems(Level level, GameData data) {
 
         List<Item> items = level.getItems();
@@ -167,9 +210,9 @@ public class SaveManager {
         for (Item item : items) {
             ItemState st = states.stream()
                     .filter(s ->
-                            s.x() == item.getX() &&
-                                    s.y() == item.getY() &&
-                                    s.type().equals(item.getClass().getSimpleName())
+                            s.x() == item.getX()
+                                    && s.y() == item.getY()
+                                    && s.type().equals(item.getClass().getSimpleName())
                     )
                     .findFirst()
                     .orElse(null);
@@ -201,40 +244,43 @@ public class SaveManager {
     }
 
 
-    // Restore all NPCs
+    /**
+     * Restores NPCs from the provided
+     * {@code GameData} to the provided {@code Level}.
+     * @param level the {@code Level} to restore NPCs to
+     * @param data the {@code GameData} containing the NPC states to restore
+     */
     private static void restoreNPCs(Level level, GameData data) {
-
         List<NPC> restored = new ArrayList<>();
 
         for (NPCState st : data.getNpcs()) {
             NPC npc = createNPCFromState(st);
-
             if (!st.isAlive()) {
                 npc.kill();
             }
-
             restored.add(npc);
         }
-
         level.setNPCs(restored);
     }
 
+    /**
+     * Creates an NPC from the provided {@code NPCState}.
+     * @param st the {@code NPCState} to create the NPC from
+     * @return the created {@code NPC}
+     */
     private static NPC createNPCFromState(NPCState st) {
         return switch (st.getType()) {
-
             case "FlyingAssassin" ->
                     new FlyingAssassin(st.getX(), st.getY(), st.getDirection());
-
             case "FloorFollowingThief" ->
                     new FloorFollowingThief(st.getX(), st.getY(),
                             st.getDirection(),
                             Colours.valueOf(st.getFollowColour()));
-
             case "SmartThief" ->
                     new SmartThief(st.getX(), st.getY(), st.getDirection());
-
             default ->
-                    throw new IllegalArgumentException("Unknown NPC type: " + st.getType());
+                    throw new IllegalArgumentException("Unknown NPC type: "
+                            + st.getType());
         };
     }
 }
