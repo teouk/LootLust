@@ -8,23 +8,37 @@ import entity.Player;
 import items.Item;
 
 /**
- * The Class that holds the code for Creating the different Levels in the game
+ * The Class that holds the code for Creating the different Levels in the game.
  * @author Femi
  */
 public class Level {
-
-    private Tile[][] tiles;
-    private int width;
-    private int height;
+    /** The 2D array of tiles in the level. */
+    private final Tile[][] tiles;
+    /** The width of the level. */
+    private final int width;
+    /** The height of the level. */
+    private final int height;
+    /** The player of the level. */
     private Player player;
+    /** The list of NPCs in the level. */
     private final List<NPC> npcs;
+    /** The list of items in the level. */
     private final List<Item> items;
+    /** The time limit of the level. */
     private final int timeLimit;
+    /** The remaining time in the level. */
     private int timeRemaining;
+    /** The boolean of whether the level is completed or not. */
     private boolean levelCompleted = false;
+    /** The boolean of whether the level is failed or not. */
     private boolean levelFailed = false;
 
-
+    /**
+     * Constructor for the Level Class.
+     * @param width width of the level
+     * @param height height of the level
+     * @param timeLimit time limit of the level
+     */
     public Level(int width, int height, int timeLimit) {
         this.width = width;
         this.height = height;
@@ -35,6 +49,12 @@ public class Level {
         this.items = new ArrayList<>();
     }
 
+    /**
+     * Gets the tile at a given x, y coordinate.
+     * @param x Coordinate on the x-axis
+     * @param y Coordinate on the y-axis
+     * @return the tile at the coordinate
+     */
     public Tile getTile(int x, int y) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             return tiles[y][x];
@@ -42,50 +62,88 @@ public class Level {
         return null;
     }
 
+    /**
+     * Sets the tile at a given x, y coordinate.
+     * @param x Coordinate on the x-axis
+     * @param y Coordinate on the y-axis
+     * @param tile the tile to be set
+     */
     public void setTile(int x, int y, Tile tile) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             tiles[y][x] = tile;
         }
     }
 
+    /**
+     * Gets the width of the level.
+     * @return the width of the level
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * Gets the height of the level.
+     * @return the height of the level
+     */
     public int getHeight() {
         return height;
     }
 
+    /**
+     * Gets the player of the level.
+     * @return the player of the level
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Sets the player of the level.
+     * @param player the player to be set
+     */
     public void setPlayer(Player player) {
         this.player = player;
     }
 
+    /**
+     * Gets the list of NPCs in the level.
+     * @return the list of NPCs
+     */
     public List<NPC> getNPCs() {
         return npcs;
     }
 
+    /**
+     * Sets the list of NPCs in the level.
+     * @param newNPCs the list of NPCs to be set
+     */
     public void setNPCs(List<NPC> newNPCs) {
         this.npcs.clear();
         this.npcs.addAll(newNPCs);
     }
 
+    /**
+     * Gets the list of items in the level.
+     * @return the list of items
+     */
     public List<Item> getItems() {
         return items;
     }
 
+    /**
+     * Gets the time limit of the level.
+     * @return the time limit
+     */
     public int getTimeLimit() {
         return timeLimit;
     }
 
     /**
-     * Gets the item at an x, y coordinate in the game
+     * Gets the item at an x, y coordinate in the game.
      * @param x the x value
      * @param y the y value
-     * @return the item at the index or null if not item present
+     * @return the item at the index or null if not the item present
      */
     public Item getItemAt(int x, int y) {
         for (Item item : items) {
@@ -97,36 +155,23 @@ public class Level {
     }
 
     /**
-     * Adds npc to npcs
-     * @param npc the Npc being added 
+     * Adds an NPC to the level.
+     * @param npc the Npc being added
      */
     public void addNPC(NPC npc) {
         npcs.add(npc);
     }
-    
     /**
-     * Adds item to items
+     * Adds item to items.
      * @param item the item being added
      */
     public void addItem(Item item) {
         items.add(item);
     }
-
     /**
-     * Makes sure the time is decremented after a second
+     * Removes an item from the level.
+     * @param item the item to remove
      */
-    public void timeStart(){
-        try {
-            while (timeRemaining > 0) {
-                Thread.sleep(1000);
-                timeRemaining--;
-            }
-        } catch (InterruptedException ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    // added a remove item method to create the interaction method in Items
     public void removeItem(Item item) {
         item.setCollected(true);
     }
@@ -136,9 +181,9 @@ public class Level {
      * @param amount positive value increases time, negative reduces time.
      */
     public void adjustTime(double amount) {
-        timeRemaining += amount;
+        timeRemaining += (int) amount;
 
-        // Prevent time from going above initial limit or below zero
+        // Prevent time from going above the initial limit or below zero
         if (timeRemaining > timeLimit) {
             timeRemaining = timeLimit;
         } else if (timeRemaining < 0) {
@@ -146,14 +191,17 @@ public class Level {
         }
     }
 
-    //for gameEngine
+    /**
+     * Gets the remaining time in the level.
+     * @return the remaining time in seconds
+     */
     public int getTimeRemaining() {
         return timeRemaining;
     }
 
     /**
-     * Checks whether all required collectible items (e.g., Loot and Levers)
-     * have been collected by the player.
+     * Checks whether the player
+     * has collected all required collectible items (e.g. Loot and Levers).
      * @return true if all collectible items have been collected.
      */
     public boolean allRequiredItemsCollected() {
@@ -184,7 +232,7 @@ public class Level {
 
     /**
      * Called when the level is lost:
-     * e.g., NPC reaches door after time runs out or all items collected.
+     * e.g. NPC reaches a door after time runs out or all items are collected.
      */
     public void triggerLoss() {
         this.levelCompleted = false;
@@ -192,17 +240,19 @@ public class Level {
         System.out.println("Level Failed!");
     }
 
-    // Optional getters to allow GameEngine to check status
+    /**
+     * Called to get the boolean of whether the Level has been completed.
+     * @return the bool of if the level is completed
+     */
     public boolean isLevelCompleted() {
         return levelCompleted;
     }
 
     /**
-     * Called to get the boolean of whether the Level has failed
+     * Called to get the boolean of whether the Level has failed.
      * @return the bool of if the level failed
      */
     public boolean isLevelFailed() {
         return levelFailed;
     }
-
 }
