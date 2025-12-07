@@ -554,6 +554,10 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
         if (state == GameEngine.GameState.WON) {
             gameLoop.stop();
+            int levelNumber = currentLevelIndex + 1; // 1-based level numbering
+            String playerName = currentPlayerProfile.getPlayerName();
+            int finalScore = engine.getLevel().getPlayer().getScore();
+            HSTable.submitScore(levelNumber, playerName, finalScore);
             currentPlayerProfile.updateHighestLevel(currentLevelIndex + 1);
             playerProfileManager.saveProfiles();
             showGameOverOverlay(true);
