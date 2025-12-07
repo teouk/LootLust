@@ -7,14 +7,11 @@ import java.util.Collections;
 
 /**
  * Represents a highscore table for a specific game level.
- * 
  * Stores up to {@value #MAX_ENTRIES} of the highest scoring {@link ScoreEntry}
  * records, keeps them sorted in descending score order, and provides
  * functionality to save and load highscore data from files.
- *
  * Highscore files are saved under {@code data/highscores/} by default,
  * with each level stored in a file named {@code levelX.txt}
- *
  * @author Riordan Williams
  * @version 1.1
  */
@@ -63,7 +60,7 @@ public class HSTable {
      * @param playerName the player name whose entries should be removed
      */
     public void removeScore(String playerName) {
-        entries.removeIf(entry -> entry.getPlayerName().equals(playerName));
+        entries.removeIf(entry -> entry.playerName().equals(playerName));
     }
 
     /**
@@ -83,7 +80,7 @@ public class HSTable {
      */
     public ScoreEntry getScore(String playerName) {
         for (ScoreEntry entry : entries) {
-            if (entry.getPlayerName().equals(playerName)) {
+            if (entry.playerName().equals(playerName)) {
                 return entry;
             }
         }
@@ -98,16 +95,17 @@ public class HSTable {
      * @param filepath the file path where the highscores should be saved
      */
     public void saveToFile(String filepath) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath))) {
+        try (BufferedWriter writer =
+                     new BufferedWriter(new FileWriter(filepath))) {
 
             for (ScoreEntry entry : entries) {
-                writer.write(entry.getPlayerName() + "," + entry.getScore());
+                writer.write(entry.playerName() + "," + entry.score());
                 writer.newLine();
             }
 
         } catch (IOException e) {
             System.err.println("Error saving highscores: " + filepath);
-            e.printStackTrace();
+            e.fillInStackTrace();
         }
     }
 
@@ -126,7 +124,8 @@ public class HSTable {
             return;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(filepath))) {
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(filepath))) {
             String line;
 
             while ((line = reader.readLine()) != null) {
@@ -143,7 +142,7 @@ public class HSTable {
 
         } catch (IOException | NumberFormatException e) {
             System.err.println("Error loading highscores: " + filepath);
-            e.printStackTrace();
+            e.fillInStackTrace();
         }
     }
 
@@ -175,15 +174,15 @@ public class HSTable {
     /**
      * Convenience method for submitting a score directly to a level's 
      * highscore file.
-     * <p>
      * Loads the existing table, inserts the new score, re-sorts, 
      * and saves it back to disk.
-     *
      * @param levelNumber the level the score is associated with
      * @param playerName  the name of the player
      * @param score       the score achieved
      */
-    public static void submitScore(int levelNumber, String playerName, int score) {
+    public static void submitScore(int levelNumber,
+                                   String playerName,
+                                   int score) {
         HSTable table = loadForLevel(levelNumber);
         table.addScore(playerName, score);
         table.saveForLevel(levelNumber);

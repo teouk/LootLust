@@ -306,7 +306,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
     }
 
     for (ScoreEntry s : scores) {
-        list.getItems().add(s.getPlayerName() + " - " + s.getScore());
+        list.getItems().add(s.playerName() + " - " + s.score());
     }
 }
 
