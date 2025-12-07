@@ -4,7 +4,6 @@ import utils.Direction;
 import javafx.scene.image.Image;
 import java.io.FileInputStream;
 
-
 /**
  * This stores and manages entity types and their movements
  * while validating their intended direction moves.
@@ -13,10 +12,15 @@ import java.io.FileInputStream;
  * @version 1.0
  */
 public abstract class Entity {
+    /** Entity coordinates and facing direction. */
     protected int x;
+    /** Entity coordinates and facing direction. */
     protected int y;
+    /** Entity facing a direction. */
     protected Direction direction;
+    /** Entity health. */
     protected boolean isAlive;
+    /** Entity sprite. */
     protected Image sprite;
 
     /**
@@ -89,6 +93,9 @@ public abstract class Entity {
         return isAlive;
     }
 
+    /**
+     * Kills the entity.
+     */
     public void kill() {
         isAlive = false;
     }
