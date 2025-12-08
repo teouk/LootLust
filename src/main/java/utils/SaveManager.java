@@ -203,16 +203,15 @@ public class SaveManager {
      * @param data the {@code GameData} containing the item states to restore
      */
     private static void restoreItems(Level level, GameData data) {
-
         List<Item> items = level.getItems();
         List<ItemState> states = data.getItems();
 
         for (Item item : items) {
-            ItemState st = states.stream()
-                    .filter(s ->
-                            s.x() == item.getX()
+            ItemState st =
+                    states.stream().filter(s -> s.x() == item.getX()
                                     && s.y() == item.getY()
-                                    && s.type().equals(item.getClass().getSimpleName())
+                                    && s.type().equals(item.getClass()
+                                    .getSimpleName())
                     )
                     .findFirst()
                     .orElse(null);
@@ -242,7 +241,6 @@ public class SaveManager {
             }
         }
     }
-
 
     /**
      * Restores NPCs from the provided

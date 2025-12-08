@@ -2,11 +2,9 @@ package player;
 
 /**
  * Represents a player's profile within the game.
- * 
  * A profile stores the player's unique identifier, display name,
  * and their highest level reached. This information is used for
  * progression tracking, saving/loading data, and highscore tables.
- *
  * @author Riordan Williams
  * @version 1.0
  */
