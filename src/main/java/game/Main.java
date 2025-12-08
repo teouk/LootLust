@@ -38,13 +38,18 @@ import utils.SaveManager;
 
 /**
  * Main class of the game.
+ *
  * @author Teoman Pisenis
  * @version 1.0
  */
 public class Main extends Application {
-    /** Tiles are 60x60 pixels. */
+    /**
+     * Tiles are 60x60 pixels.
+     */
     private static final int TILE_SIZE = 60;
-    /** List of level files. */
+    /**
+     * List of level files.
+     */
     private static final String[] LEVEL_FILES = {
             "src/main/resources/levels/level1.txt",
             "src/main/resources/levels/level2.txt",
@@ -53,35 +58,62 @@ public class Main extends Application {
             "src/main/resources/levels/level5.txt",
             "src/main/resources/levels/ItemTesting.txt"
     };
-    /** Window width size. */
+    /**
+     * Window width size.
+     */
     private static final int WINDOW_WIDTH = 1024;
-    /** Window height size. */
+    /**
+     * Window height size.
+     */
     private static final int WINDOW_HEIGHT = 768;
-    /** Primary stage of the application. */
+    /**
+     * Primary stage of the application.
+     */
     private Stage primaryStage;
-    /** Referencing to player profile manager class. */
+    /**
+     * Referencing to player profile manager class.
+     */
     private PlayerProfileManager playerProfileManager;
-    /** Referencing to the current player profile. */
+    /**
+     * Referencing to the current player profile.
+     */
     private PlayerProfile currentPlayerProfile;
-    /** The game engine. */
+    /**
+     * The game engine.
+     */
     private GameEngine engine;
-    /** The game canvas. */
+    /**
+     * The game canvas.
+     */
     private GameCanvas gameCanvas;
-    /** Canvas for the game overlay. */
+    /**
+     * Canvas for the game overlay.
+     */
     private Canvas canvas;
-    /** Animation timer for the game loop. */
+    /**
+     * Animation timer for the game loop.
+     */
     private AnimationTimer gameLoop;
-    /** Label for the score. */
+    /**
+     * Label for the score.
+     */
     private Label scoreLabel;
-    /** Label for the time. */
+    /**
+     * Label for the time.
+     */
     private Label timeLabel;
-    /** Index of the current level. */
+    /**
+     * Index of the current level.
+     */
     private int currentLevelIndex = 0;
-    /** Store to pass to checkGameState. */
+    /**
+     * Store to pass to checkGameState.
+     */
     private StackPane gameStack;
 
     /**
      * Starts the application.
+     *
      * @param primaryStage Stage to display the application on.
      */
     @Override
@@ -107,8 +139,8 @@ public class Main extends Application {
     }
 
     /**
-     * Shows the main menu with a list of profiles, 
-     * a button to delete profiles, buttons 
+     * Shows the main menu with a list of profiles,
+     * a button to delete profiles, buttons
      * to start a new game or load a saved game.
      */
     private void showMainMenu() {
@@ -129,7 +161,8 @@ public class Main extends Application {
         deleteBtn.setOnAction(e -> {
             String selected = profileSelector.getValue();
             if (selected == null) {
-                new Alert(Alert.AlertType.WARNING, "Select a profile to delete!").show();
+                new Alert(Alert.AlertType.WARNING,
+                        "Select a profile to delete!").show();
                 return;
             }
 
@@ -154,7 +187,8 @@ public class Main extends Application {
         profileSelector.setOnAction(e -> {
             String selected = profileSelector.getValue();
             if (selected != null) {
-                currentPlayerProfile = playerProfileManager.selectProfile(selected);
+                currentPlayerProfile
+                        = playerProfileManager.selectProfile(selected);
                 levelSelector.setDisable(false);
                 updateLevelSelector(levelSelector);
             }
@@ -176,13 +210,15 @@ public class Main extends Application {
      *
      * <p>For example, if the active profile is named "Alice", this method
      * returns:
-     *     data/saves/Alice.sav
+     * data/saves/Alice.sav
      *
      * @return the save file path for the current player's profile, or
-     *         {@code null} if no profile is currently selected.
+     * {@code null} if no profile is currently selected.
      */
     private String getSaveFileForCurrentPlayer() {
-        if (currentPlayerProfile == null) return null;
+        if (currentPlayerProfile == null) {
+            return null;
+        }
         return "data/saves/" + currentPlayerProfile.getPlayerName() + ".sav";
     }
 
@@ -191,30 +227,27 @@ public class Main extends Application {
      * player profile. This method restores the {@link GameEngine},
      * recreates the canvas and game stack, rebuilds the game scene, and
      * starts a new game loop.
-     *
+     * <p>
      * The save file used is determined by the player's profile name and
      * is located inside the {@code data/saves/} directory. If the save file
      * does not exist or cannot be loaded, the method returns {@code false}.
-     *
+     * <p>
      * On successful load, the primary stage is updated to display the
      * restored game scene, and the method returns {@code true}.
-     *
-     * @return {@code true} if the saved game was successfully loaded and
-     *         initialised; {@code false} if no valid save exists or loading failed.
      */
-    private boolean loadSavedGame() {
+    private void loadSavedGame() {
         if (currentPlayerProfile == null) {
             System.out.println("No profile selected — cannot load save.");
-            return false;
+            return;
         }
 
         String saveFile = getSaveFileForCurrentPlayer();
         GameEngine loaded = SaveManager.loadGame(saveFile);
 
         if (loaded == null) {
-            System.out.println("No valid save found for " 
+            System.out.println("No valid save found for "
                     + currentPlayerProfile.getPlayerName());
-            return false;
+            return;
         }
 
         engine = loaded;
@@ -232,30 +265,30 @@ public class Main extends Application {
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
 
-        System.out.println("Game loaded for " 
+        System.out.println("Game loaded for "
                 + currentPlayerProfile.getPlayerName() + "!");
 
-        return true;
     }
 
 
     /**
      * Ensures that the game's save directory ("data/saves") exists.
-     * 
      * If the directory does not already exist, it is automatically created.
      * This prevents file I/O errors when attempting to save game data
      * for a player profile.
-     *
      * The method performs no action if the directory already exists.
      */
     private void ensureSaveFolderExists() {
-    File dir = new File("data/saves");
-    if (!dir.exists()) dir.mkdirs();
+        File dir = new File("data/saves");
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
     }
 
 
     /**
      * Updates the level selector with the highest available level.
+     *
      * @param levelSelector ComboBox to update.
      */
     private void updateLevelSelector(ComboBox<String> levelSelector) {
@@ -276,6 +309,7 @@ public class Main extends Application {
 
     /**
      * Creates the title text.
+     *
      * @return the title text.
      */
     private Text createTitle() {
@@ -288,6 +322,7 @@ public class Main extends Application {
     /**
      * Creates a box containing a text field for entering a new profile name
      * and a button to create it.
+     *
      * @param profileSelector ComboBox containing the profiles.
      * @return the box.
      */
@@ -313,132 +348,141 @@ public class Main extends Application {
 
     /**
      * Creates the buttons for the main menu.
+     *
      * @return the buttons.
      */
     private VBox createMenuButtons() {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
         Button playBtn = createStyledButton("PLAY");
-    playBtn.setOnAction(e -> {
-    if (currentPlayerProfile == null) return;
-    showLevelSelectScreen();
-    });
-    Button continueBtn = createStyledButton("CONTINUE");
+        playBtn.setOnAction(e -> {
+            if (currentPlayerProfile == null) {
+                return;
+            }
+            showLevelSelectScreen();
+        });
+        Button continueBtn = createStyledButton("CONTINUE");
 
-    continueBtn.setOnAction(e -> {
-        String saveFile = getSaveFileForCurrentPlayer();
-        if (!new File(saveFile).exists()) {
-            new Alert(Alert.AlertType.INFORMATION,
-                    "No saved game found for this profile.").show();
-            return;
-        }
-        loadSavedGame();
-    });
+        continueBtn.setOnAction(e -> {
+            String saveFile = getSaveFileForCurrentPlayer();
+            if (!new File(saveFile).exists()) {
+                new Alert(Alert.AlertType.INFORMATION,
+                        "No saved game found for this profile.").show();
+                return;
+            }
+            loadSavedGame();
+        });
 
         Button exitBtn = createStyledButton("EXIT");
         exitBtn.setOnAction(e -> primaryStage.close());
         box.getChildren().addAll(playBtn, continueBtn, exitBtn);
         return box;
     }
-/**
- * Shows the Level Select screen.
- * The player can choose a level
- * (up to the highest unlocked) and view highscores.
- */
-private void showLevelSelectScreen() {
 
-    VBox root = new VBox(20);
-    root.setAlignment(Pos.CENTER);
-    root.setPadding(new Insets(40));
-    root.setStyle("-fx-background-color: #2c3e50;");
-    root.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    /**
+     * Shows the Level Select screen.
+     * The player can choose a level
+     * (up to the highest unlocked) and view highscores.
+     */
+    private void showLevelSelectScreen() {
 
-    // Title
-    Text title = new Text("SELECT LEVEL");
-    title.setFont(Font.font("Arial", FontWeight.BOLD, 40));
-    title.setFill(Color.GOLD);
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(40));
+        root.setStyle("-fx-background-color: #2c3e50;");
+        root.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    // List of levels
-    ListView<String> levelList = new ListView<>();
-    levelList.setPrefWidth(200);
-    levelList.setPrefHeight(300);
+        // Title
+        Text title = new Text("SELECT LEVEL");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 40));
+        title.setFill(Color.GOLD);
 
-    int maxUnlocked = currentPlayerProfile.getHighestLevel();
+        // List of levels
+        ListView<String> levelList = new ListView<>();
+        levelList.setPrefWidth(200);
+        levelList.setPrefHeight(300);
 
-    // Cap at number of existing levels
-    if (maxUnlocked >= LEVEL_FILES.length) {
-        maxUnlocked = LEVEL_FILES.length - 1;
-    }
+        int maxUnlocked = currentPlayerProfile.getHighestLevel();
 
-    for (int i = 0; i <= maxUnlocked; i++) {
-        levelList.getItems().add("Level " + (i + 1));
-    }
-
-    // Highscore list
-    ListView<String> highscoresList = new ListView<>();
-    highscoresList.setPrefWidth(300);
-    highscoresList.setPrefHeight(300);
-
-    final int[] selectedLevelIndex = {-1};
-
-    // When a level is selected, load highscores
-    levelList.getSelectionModel().selectedIndexProperty()
-            .addListener((obs, oldVal, newVal) -> {
-        if (newVal.intValue() >= 0) {
-            selectedLevelIndex[0] = newVal.intValue();
-            updateHighscoresList(highscoresList, selectedLevelIndex[0]);
+        // Cap at number of existing levels
+        if (maxUnlocked >= LEVEL_FILES.length) {
+            maxUnlocked = LEVEL_FILES.length - 1;
         }
-    });
 
-    // Buttons
-    Button playButton = createStyledButton("PLAY LEVEL");
-    playButton.setOnAction(e -> {
-        if (selectedLevelIndex[0] >= 0) {
-            startGame(selectedLevelIndex[0]);
-        } else {
-            new Alert(Alert.AlertType.WARNING, "Select a level first!").show();
+        for (int i = 0; i <= maxUnlocked; i++) {
+            levelList.getItems().add("Level " + (i + 1));
         }
-    });
 
-    Button backButton = createStyledButton("BACK");
-    backButton.setOnAction(e -> showMainMenu());
+        // Highscore list
+        ListView<String> highscoresList = new ListView<>();
+        highscoresList.setPrefWidth(300);
+        highscoresList.setPrefHeight(300);
 
-    VBox buttons = new VBox(10, playButton, backButton);
-    buttons.setAlignment(Pos.CENTER);
+        final int[] selectedLevelIndex = {-1};
 
-    HBox contentLayout = new HBox(40, levelList, highscoresList, buttons);
-    contentLayout.setAlignment(Pos.CENTER);
+        // When a level is selected, load highscores
+        levelList.getSelectionModel().selectedIndexProperty()
+                .addListener((obs, oldVal, newVal) -> {
+                    if (newVal.intValue() >= 0) {
+                        selectedLevelIndex[0] = newVal.intValue();
+                        updateHighscoresList(highscoresList,
+                                selectedLevelIndex[0]);
+                    }
+                });
 
-    root.getChildren().addAll(title, contentLayout);
+        // Buttons
+        Button playButton = createStyledButton("PLAY LEVEL");
+        playButton.setOnAction(e -> {
+            if (selectedLevelIndex[0] >= 0) {
+                startGame(selectedLevelIndex[0]);
+            } else {
+                new Alert(Alert.AlertType.WARNING,
+                        "Select a level first!").show();
+            }
+        });
 
-    Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
-    primaryStage.setScene(scene);
-    primaryStage.setFullScreen(true);
-}
-/**
- * Updates the highscore list for a selected level.
- * @param list ListView to update.
- * @param levelIndex Index of the selected level.
- */
-private void updateHighscoresList(ListView<String> list, int levelIndex) {
-    list.getItems().clear();
+        Button backButton = createStyledButton("BACK");
+        backButton.setOnAction(e -> showMainMenu());
 
-    // Text-file-based highscores
-    HSTable table = HSTable.loadForLevel(levelIndex + 1);
-    List<ScoreEntry> scores = table.getTopScores();
+        VBox buttons = new VBox(10, playButton, backButton);
+        buttons.setAlignment(Pos.CENTER);
 
-    if (scores.isEmpty()) {
-        list.getItems().add("No highscores yet.");
-        return;
+        HBox contentLayout = new HBox(40, levelList, highscoresList, buttons);
+        contentLayout.setAlignment(Pos.CENTER);
+
+        root.getChildren().addAll(title, contentLayout);
+
+        Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+        primaryStage.setScene(scene);
+        primaryStage.setFullScreen(true);
     }
 
-    for (ScoreEntry s : scores) {
-        list.getItems().add(s.playerName() + " - " + s.score());
+    /**
+     * Updates the highscore list for a selected level.
+     *
+     * @param list       ListView to update.
+     * @param levelIndex Index of the selected level.
+     */
+    private void updateHighscoresList(ListView<String> list, int levelIndex) {
+        list.getItems().clear();
+
+        // Text-file-based highscores
+        HSTable table = HSTable.loadForLevel(levelIndex + 1);
+        List<ScoreEntry> scores = table.getTopScores();
+
+        if (scores.isEmpty()) {
+            list.getItems().add("No highscores yet.");
+            return;
+        }
+
+        for (ScoreEntry s : scores) {
+            list.getItems().add(s.playerName() + " - " + s.score());
+        }
     }
-}
 
     /**
      * Creates a styled button with a red background and white text.
+     *
      * @param text Button text.
      * @return the styled button.
      */
@@ -453,6 +497,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Styles the label with a white text and a bold font.
+     *
      * @param lbl Label to style.
      */
     private void styleLabel(Label lbl) {
@@ -462,6 +507,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Refreshes the combobox with the list of profiles.
+     *
      * @param box ComboBox to refresh.
      */
     private void refreshProfileList(ComboBox<String> box) {
@@ -475,6 +521,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
     /**
      * Selects the profile from the combobox
      * and updates the currentPlayerProfile.
+     *
      * @param box ComboBox containing the profiles.
      * @return true if the profile was successfully selected, false otherwise.
      */
@@ -491,6 +538,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Creates the overlay buttons for the 'game over' overlay.
+     *
      * @param won true if the player won, false otherwise.
      * @return the overlay buttons.
      */
@@ -516,6 +564,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Shows the game over overlay with the specified message.
+     *
      * @param won true if the player won, false otherwise.
      */
     private void showGameOverOverlay(boolean won) {
@@ -541,6 +590,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Starts the game with the specified level.
+     *
      * @param levelIndex index of the level to start with.
      */
     private void startGame(int levelIndex) {
@@ -591,6 +641,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * It creates the game scene.
+     *
      * @return game scene.
      */
     private Scene createGameScene() {
@@ -607,6 +658,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Creates a hud with a specified style.
+     *
      * @return hud for the game.
      */
     private HBox createHUD() {
@@ -649,6 +701,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * It creates the game loop.
+     *
      * @param scene Scene to add the event filter to.
      */
     private void setupGameLoop(Scene scene) {
@@ -658,7 +711,8 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
                 case F5 -> {
                     String saveFile = getSaveFileForCurrentPlayer();
                     SaveManager.saveGame(engine, saveFile);
-                    System.out.println("Game saved for " + currentPlayerProfile.getPlayerName());
+                    System.out.println("Game saved for "
+                            + currentPlayerProfile.getPlayerName());
                 }
                 case F9 -> loadSavedGame();
 
@@ -702,6 +756,7 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
     /**
      * Main method that runs the application.
+     *
      * @param args command line arguments.
      */
     public static void main(String[] args) {
