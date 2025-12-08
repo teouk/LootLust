@@ -156,26 +156,7 @@ public class Main extends Application {
         refreshProfileList(profileSelector);
         profileSelector.setPromptText("Select Profile");
 
-        Button deleteBtn = new Button("Delete");
-
-        deleteBtn.setOnAction(e -> {
-            String selected = profileSelector.getValue();
-            if (selected == null) {
-                new Alert(Alert.AlertType.WARNING,
-                        "Select a profile to delete!").show();
-                return;
-            }
-
-            playerProfileManager.removeProfile(selected);
-            playerProfileManager.saveProfiles();
-
-            currentPlayerProfile = null;
-            refreshProfileList(profileSelector);
-            profileSelector.setValue(null);
-            profileSelector.setPromptText("Select Profile");
-        });
-        HBox profileRow = new HBox(10, profileSelector, deleteBtn);
-        profileRow.setAlignment(Pos.CENTER);
+        HBox profileRow = getHBox(profileSelector);
 
         //Level selector
         ComboBox<String> levelSelector = new ComboBox<>();
@@ -201,6 +182,37 @@ public class Main extends Application {
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
+    }
+
+    /**
+     * Creates an HBox containing a ComboBox for profile selection
+     * and a button to delete the selected profile.
+     * @param profileSelector the ComboBox containing
+     *                       the list of profiles to select from
+     * @return an HBox containing the profile selector
+     * and delete button aligned at the centre
+     */
+    private HBox getHBox(ComboBox<String> profileSelector) {
+        Button deleteBtn = new Button("Delete");
+
+        deleteBtn.setOnAction(e -> {
+            String selected = profileSelector.getValue();
+            if (selected == null) {
+                new Alert(Alert.AlertType.WARNING,
+                        "Select a profile to delete!").show();
+                return;
+            }
+
+            playerProfileManager.removeProfile(selected);
+            playerProfileManager.saveProfiles();
+            currentPlayerProfile = null;
+            refreshProfileList(profileSelector);
+            profileSelector.setValue(null);
+            profileSelector.setPromptText("Select Profile");
+        });
+        HBox profileRow = new HBox(10, profileSelector, deleteBtn);
+        profileRow.setAlignment(Pos.CENTER);
+        return profileRow;
     }
 
     /**
