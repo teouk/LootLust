@@ -81,6 +81,17 @@ public class PlayerProfileManager {
     }
 
     /**
+    * Removes the profile belonging to the specified player name, if it exists,
+    * and then saves the updated profile list to storage.
+    *
+    * @param playerName the name of the player whose profile should be removed
+    */
+    public void removeProfile(String playerName) {
+        profiles.removeIf(p -> p.getPlayerName().equals(playerName));
+        saveProfiles();
+    }
+
+    /**
      * Loads player profiles from {@code profiles.txt}.
      * If the file does not exist, the method returns quietly.
      * If profiles are found, they are reconstructed and added to the list.
