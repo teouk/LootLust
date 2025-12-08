@@ -255,7 +255,7 @@ public class SaveManager {
 
         for (NPCState st : data.getNpcs()) {
             NPC npc = createNPCFromState(st);
-            if (!st.isAlive()) {
+            if (!st.alive()) {
                 npc.kill();
             }
             restored.add(npc);
@@ -269,18 +269,18 @@ public class SaveManager {
      * @return the created {@code NPC}
      */
     private static NPC createNPCFromState(NPCState st) {
-        return switch (st.getType()) {
+        return switch (st.type()) {
             case "FlyingAssassin" ->
-                    new FlyingAssassin(st.getX(), st.getY(), st.getDirection());
+                    new FlyingAssassin(st.x(), st.y(), st.direction());
             case "FloorFollowingThief" ->
-                    new FloorFollowingThief(st.getX(), st.getY(),
-                            st.getDirection(),
-                            Colours.valueOf(st.getFollowColour()));
+                    new FloorFollowingThief(st.x(), st.y(),
+                            st.direction(),
+                            Colours.valueOf(st.followColour()));
             case "SmartThief" ->
-                    new SmartThief(st.getX(), st.getY(), st.getDirection());
+                    new SmartThief(st.x(), st.y(), st.direction());
             default ->
                     throw new IllegalArgumentException("Unknown NPC type: "
-                            + st.getType());
+                            + st.type());
         };
     }
 }
