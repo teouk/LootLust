@@ -6,9 +6,15 @@ import model.Tile;
 import utils.Direction;
 import java.util.*;
 
+/**
+ * Smart Thief NPC that moves towards loot or the door.
+ * @author Teoman Pisenis
+ * @version 1.0
+ */
 public class SmartThief extends NPC {
     /** Smarter Thief movement counter. */
     private int tickCounter = 0;
+
     /**
      * Constructs a Smart Thief entity.
      * @param x location on the x-axis
