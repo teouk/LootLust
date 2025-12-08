@@ -659,6 +659,8 @@ public class Main extends Application {
     private Scene createGameScene() {
         BorderPane gameRoot = new BorderPane();
         gameRoot.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        gameRoot.setStyle("-fx-background-color:"
+                + " linear-gradient(to bottom right, #0f0c29, #302b63, #24243e);");
         gameRoot.setTop(createHUD());
 
         gameStack = new StackPane();
