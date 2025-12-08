@@ -95,8 +95,9 @@ public class Main extends Application {
     }
 
     /**
-     * Shows the main menu with a list of profiles and
-     * buttons to start a new game or load a saved game.
+     * Shows the main menu with a list of profiles, 
+     * a button to delete profiles, buttons 
+     * to start a new game or load a saved game.
      */
     private void showMainMenu() {
         VBox root = new VBox(20);
@@ -111,6 +112,26 @@ public class Main extends Application {
         refreshProfileList(profileSelector);
         profileSelector.setPromptText("Select Profile");
 
+        Button deleteBtn = new Button("Delete");
+
+        deleteBtn.setOnAction(e -> {
+            String selected = profileSelector.getValue();
+            if (selected == null) {
+                new Alert(Alert.AlertType.WARNING, "Select a profile to delete!").show();
+                return;
+            }
+
+            playerProfileManager.removeProfile(selected);
+            playerProfileManager.saveProfiles();
+
+            currentPlayerProfile = null;
+            refreshProfileList(profileSelector);
+            profileSelector.setValue(null);
+            profileSelector.setPromptText("Select Profile");
+        });
+        HBox profileRow = new HBox(10, profileSelector, deleteBtn);
+        profileRow.setAlignment(Pos.CENTER);
+
         //Level selector
         ComboBox<String> levelSelector = new ComboBox<>();
         levelSelector.setPromptText("Select Level");
@@ -119,16 +140,17 @@ public class Main extends Application {
 
         // Update Level Selector when Profile is changed
         profileSelector.setOnAction(e -> {
-            if (selectProfile(profileSelector)) {
+            String selected = profileSelector.getValue();
+            if (selected != null) {
+                currentPlayerProfile = playerProfileManager.selectProfile(selected);
                 levelSelector.setDisable(false);
                 updateLevelSelector(levelSelector);
             }
         });
-
         HBox newProfileBox = createNewProfileBox(profileSelector);
         VBox buttonsBox = createMenuButtons();
 
-        root.getChildren().addAll(title, profileSelector,
+        root.getChildren().addAll(title, profileRow,
                 newProfileBox, buttonsBox);
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         primaryStage.setScene(scene);
@@ -200,12 +222,9 @@ public class Main extends Application {
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
         Button playBtn = createStyledButton("PLAY");
-playBtn.setOnAction(e -> {
-    if (currentPlayerProfile != null) {
-        showLevelSelectScreen();
-    } else {
-        new Alert(Alert.AlertType.WARNING, "Select a profile first!").show();
-    }
+    playBtn.setOnAction(e -> {
+    if (currentPlayerProfile == null) return;
+    showLevelSelectScreen();
 });
 
         Button exitBtn = createStyledButton("EXIT");
