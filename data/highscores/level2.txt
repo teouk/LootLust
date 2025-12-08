@@ -1,4 +1,10 @@
-te,17
-teo,10
-teo,10
-test1,10
+Gavin,99
+Diana,84
+Aiden,78
+Isaac,67
+Fiona,55
+Bella,46
+Julia,34
+Connor,28
+Ethan,19
+Hannah,7
