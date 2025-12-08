@@ -6,5 +6,5 @@ Fiona,55
 Bella,46
 Julia,34
 Connor,28
+teo,24
 Ethan,19
-Hannah,7
