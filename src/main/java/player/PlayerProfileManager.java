@@ -23,7 +23,7 @@ public class PlayerProfileManager {
     /** List of all loaded player profiles. */
     private final List<PlayerProfile> profiles;
     /** Name of the file where profile data is stored. */
-    private static final String PROFILE_FILE = "profiles.txt";
+    private static final String PROFILE_FILE = "data/profiles/profiles.txt";
 
     /**
      * Constructs a new {@code PlayerProfileManager} and automatically loads
@@ -69,6 +69,7 @@ public class PlayerProfileManager {
      * Each line contains: {@code playerID,playerName,highestLevel}
      */
     public void saveProfiles() {
+        ensureProfileDirectoryExists();
         try (PrintWriter out = new PrintWriter(new FileWriter(PROFILE_FILE))) {
             for (PlayerProfile p : profiles) {
                 out.println(p.getPlayerID()
@@ -119,6 +120,17 @@ public class PlayerProfileManager {
             }
         } catch (FileNotFoundException e) {
             System.err.println("Error loading profiles: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Helper method to ensure the directory for profiles exists.
+     */
+    private void ensureProfileDirectoryExists() {
+        File file = new File(PROFILE_FILE);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
         }
     }
 
