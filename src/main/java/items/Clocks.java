@@ -14,8 +14,9 @@ import model.Level;
  * @version 1.0
  */
 public class Clocks extends Item {
-
+    /** The amount of time awarded or removed when collected. */
     private double extraTime;
+    /** The remaining time in the game. */
     private double inGameTime;
 
     /**
@@ -38,33 +39,60 @@ public class Clocks extends Item {
         this.extraTime = extraTime;
     }
 
-    //GETTERS & SETTERS
+    /**
+     * Returns the amount of time awarded or removed when collected.
+     * @return extraTime
+     */
     public double getExtraTime() {
         return extraTime;
     }
 
+    /**
+     * Sets the amount of time awarded or removed when collected.
+     * @param extraTime the extraTime to set
+     */
     public void setExtraTime(double extraTime) {
         this.extraTime = extraTime;
     }
 
+    /**
+     * Returns the remaining time in the game.
+     * @return inGameTime
+     */
     public double getInGameTime() {
         return inGameTime;
     }
 
+    /**
+     * Sets the remaining time in the game.
+     * @param inGameTime the inGameTime to set
+     */
     public void setInGameTime(double inGameTime) {
         this.inGameTime = inGameTime;
     }
 
+    /**
+     * Returns the clock sprite path.
+     * @return the clock sprite path
+     */
     @Override
     protected String getSpritePath() {
         return "src/main/resources/images/items/clock.png";
     }
 
+    /**
+     * Returns an empty string, since clocks do not have a symbol.
+     * @return an empty string
+     */
     @Override
     public String getSymbol() {
         return "";
     }
 
+    /**
+     * Clocks are always collectable.
+     * @return true
+     */
     @Override
     public boolean isCollectable() {
         return true;
@@ -86,12 +114,10 @@ public class Clocks extends Item {
             level.adjustTime(extraTime);
             setCollected(true);
             level.removeItem(this);
-        }
-        else if (entity instanceof NPC) {
+        } else if (entity instanceof NPC) {
             level.adjustTime(-extraTime);
             setCollected(true);
             level.removeItem(this);
         }
     }
-
 }

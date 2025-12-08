@@ -9,27 +9,14 @@ import utils.CoinType;
 /**
  * Represents a loot item that can be collected by the player or stolen by NPCs.
  * Loot increases a player's score based on a coin type value.
- *
  * @author yousif
  * @version 1.0
  */
 public class Loot extends Item {
-
+    /** The score value provided by this loot. */
     private float price;
+    /** The type of currency associated with this loot. */
     private CoinType coinType;
-
-    /**
-     * Creates a loot item with a collectable state and sprite reference.
-     * @param isCollectable true if this loot may be collected
-     * @param objImg the sprite reference
-     * @param price the score value provided by this loot
-     * @param coinType the type of currency associated with this loot
-     */
-    public Loot(boolean isCollectable, String objImg, float price, CoinType coinType) {
-        super(isCollectable, objImg);
-        this.price = price;
-        this.coinType = coinType;
-    }
 
     /**
      * Creates a loot item positioned on the grid.
@@ -42,20 +29,34 @@ public class Loot extends Item {
         this.coinType = coinType;
     }
 
-    // GETTERS & SETTERS
-
+    /**
+     * Returns the price of this loot.
+     * @return price
+     */
     public float getPrice() {
         return price;
     }
 
+    /**
+     * Sets the price of this loot.
+     * @param price new price
+     */
     public void setPrice(float price) {
         this.price = price;
     }
 
+    /**
+     * Returns the coin type associated with this loot.
+     * @return coin type
+     */
     public CoinType getCoinType() {
         return coinType;
     }
 
+    /**
+     * Sets the coin type associated with this loot.
+     * @param coinType new coin type
+     */
     public void setCoinType(CoinType coinType) {
         this.coinType = coinType;
     }
@@ -68,16 +69,28 @@ public class Loot extends Item {
         return coinType.getValue();
     }
 
+    /**
+     * Returns the symbol associated with this loot.
+     * @return symbol
+     */
     @Override
     public String getSymbol() {
         return coinType.getSymbol();
     }
 
+    /**
+     * Loot items are collectable.
+     * @return true
+     */
     @Override
     public boolean isCollectable() {
         return true;
     }
 
+    /**
+     * Returns the path to the loot sprite.
+     * @return the loot sprite path
+     */
     @Override
     protected String getSpritePath() {
         return getCoinType().getSpritePath();
@@ -99,8 +112,7 @@ public class Loot extends Item {
             player.addScore(getValue());
             setCollected(true);
             level.removeItem(this);
-        }
-        else if (entity instanceof SmartThief) {
+        } else if (entity instanceof SmartThief) {
             setCollected(true);
             level.removeItem(this);
         }
