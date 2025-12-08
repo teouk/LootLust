@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -150,8 +151,11 @@ public class Main extends Application {
         root.setStyle("-fx-background-color: #2c3e50;");
         root.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 
+        ImageView title = new ImageView("file:src/main/resources/images/title.png");
+        title.setFitWidth(500);
+        title.setPreserveRatio(true);
+
         //Profile selector
-        Text title = createTitle();
         ComboBox<String> profileSelector = new ComboBox<>();
         refreshProfileList(profileSelector);
         profileSelector.setPromptText("Select Profile");
@@ -528,24 +532,6 @@ public class Main extends Application {
         for (PlayerProfile p : profiles) {
             box.getItems().add(p.getPlayerName());
         }
-    }
-
-    /**
-     * Selects the profile from the combobox
-     * and updates the currentPlayerProfile.
-     *
-     * @param box ComboBox containing the profiles.
-     * @return true if the profile was successfully selected, false otherwise.
-     */
-    private boolean selectProfile(ComboBox<String> box) {
-        String selectedName = box.getValue();
-        if (selectedName == null) {
-            new Alert(Alert.AlertType.WARNING,
-                    "Please select a profile first!").show();
-            return false;
-        }
-        currentPlayerProfile = playerProfileManager.selectProfile(selectedName);
-        return currentPlayerProfile != null;
     }
 
     /**
