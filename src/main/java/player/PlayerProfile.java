@@ -19,6 +19,9 @@ public class PlayerProfile {
     /** The highest level reached by this player. */
     private int highestLevel;
 
+    /** Path to this profile's save file */
+    private String saveFilePath;
+
     /**
      * Constructs a new {@code PlayerProfile} with the given ID and name.
      * The highest level defaults to 0 until updated.
@@ -30,6 +33,7 @@ public class PlayerProfile {
         this.playerID = playerID;
         this.playerName = playerName;
         this.highestLevel = 0;
+        this.saveFilePath = "saves/" + playerID + "_save.dat";
     }
 
     /**
@@ -70,5 +74,29 @@ public class PlayerProfile {
             this.highestLevel = level;
         }
     }
-}
 
+    /**
+     * Returns the path to this profile's save file.
+     *
+     * @return the save file path
+     */
+    public String getSaveFilePath() {
+        return saveFilePath;
+    }
+
+    public void setSaveFilePath(String saveFilePath) {
+        this.saveFilePath = saveFilePath;
+    }
+
+    /**
+     * Returns a string representation of this player profile.
+     * Includes the player's ID, name, and highest unlocked level.
+     *
+     * @return a formatted string describing the player profile
+     */
+    @Override
+    public String toString() {
+        return playerID + "," + playerName + ","
+                + highestLevel + "," + saveFilePath;
+    }
+}

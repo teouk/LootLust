@@ -186,7 +186,12 @@ public class GameCanvas {
         gc.setFill(Color.WHITE);
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setFont(new Font("Arial", 50));
-        gc.fillText("PAUSED", width / 2, height / 2 - 50);
-        gc.fillText("Press ESC to continue", width / 2, height / 2 + 50);
+        //gc.fillText("PAUSED", width / 2, height / 2 - 50);
+        //gc.fillText("Press ESC to continue", width / 2, height / 2 + 50);
+        gc.fillText("PAUSED", width / 2, height / 2 - 100);
+        gc.fillText("Press S to Save", width / 2, height / 2);
+        gc.fillText("Press L to Load", width / 2, height / 2 + 50);
+        gc.fillText("Press ESC to Continue", width / 2, height / 2 + 100);
+
     }
 }

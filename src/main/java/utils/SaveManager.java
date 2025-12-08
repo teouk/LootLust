@@ -25,15 +25,25 @@ public class SaveManager {
     public static void saveGame(GameEngine engine, String filename) {
         GameData data = captureGameState(engine);
 
-        try (ObjectOutputStream out =
-                     new ObjectOutputStream(new FileOutputStream(filename))) {
-            out.writeObject(data);
-            System.out.println("Game saved to " + filename);
+        try {
+            // Make sure the "saves" folder exists
+            File file = new File(filename);
+            if (file.getParentFile() != null) {
+                file.getParentFile().mkdirs();
+            }
+
+            try (ObjectOutputStream out =
+                         new ObjectOutputStream(new FileOutputStream(file))) {
+                out.writeObject(data);
+                System.out.println("Game saved to " + filename);
+            }
+
         } catch (Exception e) {
             System.err.println("Error saving game: " + e.getMessage());
-            e.fillInStackTrace();
+            e.printStackTrace();
         }
     }
+
 
 
     /**

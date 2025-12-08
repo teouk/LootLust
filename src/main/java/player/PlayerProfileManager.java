@@ -66,14 +66,15 @@ public class PlayerProfileManager {
 
     /**
      * Saves all player profiles to disk in a comma-separated format.
-     * Each line contains: {@code playerID,playerName,highestLevel}
+     * Each line contains: {@code playerID,playerName,highestLevel,saveFilePath}
      */
     public void saveProfiles() {
         try (PrintWriter out = new PrintWriter(new FileWriter(PROFILE_FILE))) {
             for (PlayerProfile p : profiles) {
                 out.println(p.getPlayerID()
                         + "," + p.getPlayerName()
-                        + "," + p.getHighestLevel());
+                        + "," + p.getHighestLevel()
+                        + "," + p.getSaveFilePath());
             }
         } catch (IOException e) {
             System.err.println("Error saving profiles: " + e.getMessage());
@@ -114,6 +115,12 @@ public class PlayerProfileManager {
 
                     PlayerProfile p = new PlayerProfile(id, name);
                     p.updateHighestLevel(level);
+
+                    // Loads saveFilePath only if one exists
+                    if (parts.length >= 4) {
+                        p.setSaveFilePath(parts[3]);
+                    }
+
                     profiles.add(p);
                 }
             }

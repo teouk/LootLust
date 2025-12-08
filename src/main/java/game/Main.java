@@ -547,23 +547,27 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
 
             switch (event.getCode()) {
-                case F5 -> {
-                    SaveManager.saveGame(engine, "savegame.dat");
+                case S -> {
+                    String saveFile = currentPlayerProfile.getSaveFilePath();
+                    SaveManager.saveGame(engine, saveFile);
                     System.out.println("Game saved!");
                 }
-                case F9 -> {
-                    GameEngine loaded = SaveManager.loadGame("savegame.dat");
+
+                case L -> {
+                    String saveFile = currentPlayerProfile.getSaveFilePath();
+                    GameEngine loaded = SaveManager.loadGame(saveFile);
                     if (loaded != null) {
                         engine = loaded;
                         render();
                         updateHUD();
-                        canvas.setWidth(engine.getLevel().getWidth()
-                                * TILE_SIZE);
-                        canvas.setHeight(engine.getLevel().getHeight()
-                                * TILE_SIZE);
+                        canvas.setWidth(engine.getLevel().getWidth() * TILE_SIZE);
+                        canvas.setHeight(engine.getLevel().getHeight() * TILE_SIZE);
                         System.out.println("Game loaded!");
+                    } else {
+                        System.out.println("No save found for this profile.");
                     }
                 }
+
                 default -> engine.handleInput(event.getCode());
             }
         });
