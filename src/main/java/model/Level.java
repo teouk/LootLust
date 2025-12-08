@@ -225,6 +225,11 @@ public class Level {
      * Typically, when reaching the door after collecting all required items.
      */
     public void triggerWin() {
+        if (player != null && timeRemaining > 0) {
+            player.addScore(timeRemaining);
+            System.out.println("Time Bonus Added: " + timeRemaining);
+        }
+
         this.levelCompleted = true;
         this.levelFailed = false;
         System.out.println("Level Completed!");
