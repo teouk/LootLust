@@ -26,6 +26,8 @@ import javafx.scene.input.KeyEvent;
 import model.Level;
 import player.PlayerProfile;
 import player.PlayerProfileManager;
+
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
@@ -91,6 +93,16 @@ public class Main extends Application {
         primaryStage.setFullScreenExitHint("");
         primaryStage.setTitle("Jewel Chase Group 22");
         showMainMenu();
+
+        primaryStage.setOnCloseRequest(e -> {
+            if (engine != null && currentPlayerProfile != null) {
+                ensureSaveFolderExists();
+                String saveFile = getSaveFileForCurrentPlayer();
+                SaveManager.saveGame(engine, saveFile);
+                System.out.println("Auto-saved game on exit.");
+            }
+        });
+
         primaryStage.show();
     }
 
@@ -156,6 +168,91 @@ public class Main extends Application {
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
     }
+
+    /**
+     * Returns the file path used to store the save data for the currently
+     * selected player profile. Each profile has its own save file located
+     * inside the "data/saves/" directory, named using the player's name.
+     *
+     * <p>For example, if the active profile is named "Alice", this method
+     * returns:
+     *     data/saves/Alice.sav
+     *
+     * @return the save file path for the current player's profile, or
+     *         {@code null} if no profile is currently selected.
+     */
+    private String getSaveFileForCurrentPlayer() {
+        if (currentPlayerProfile == null) return null;
+        return "data/saves/" + currentPlayerProfile.getPlayerName() + ".sav";
+    }
+
+    /**
+     * Attempts to load a previously saved game for the currently selected
+     * player profile. This method restores the {@link GameEngine},
+     * recreates the canvas and game stack, rebuilds the game scene, and
+     * starts a new game loop.
+     *
+     * The save file used is determined by the player's profile name and
+     * is located inside the {@code data/saves/} directory. If the save file
+     * does not exist or cannot be loaded, the method returns {@code false}.
+     *
+     * On successful load, the primary stage is updated to display the
+     * restored game scene, and the method returns {@code true}.
+     *
+     * @return {@code true} if the saved game was successfully loaded and
+     *         initialised; {@code false} if no valid save exists or loading failed.
+     */
+    private boolean loadSavedGame() {
+        if (currentPlayerProfile == null) {
+            System.out.println("No profile selected — cannot load save.");
+            return false;
+        }
+
+        String saveFile = getSaveFileForCurrentPlayer();
+        GameEngine loaded = SaveManager.loadGame(saveFile);
+
+        if (loaded == null) {
+            System.out.println("No valid save found for " 
+                    + currentPlayerProfile.getPlayerName());
+            return false;
+        }
+
+        engine = loaded;
+
+        // Recreate required structures
+        canvas = new Canvas(
+                engine.getLevel().getWidth() * TILE_SIZE,
+                engine.getLevel().getHeight() * TILE_SIZE
+        );
+        gameStack = new StackPane();
+
+        // Build scene and loop
+        Scene scene = createGameScene();
+        setupGameLoop(scene);
+        primaryStage.setScene(scene);
+        primaryStage.setFullScreen(true);
+
+        System.out.println("Game loaded for " 
+                + currentPlayerProfile.getPlayerName() + "!");
+
+        return true;
+    }
+
+
+    /**
+     * Ensures that the game's save directory ("data/saves") exists.
+     * 
+     * If the directory does not already exist, it is automatically created.
+     * This prevents file I/O errors when attempting to save game data
+     * for a player profile.
+     *
+     * The method performs no action if the directory already exists.
+     */
+    private void ensureSaveFolderExists() {
+    File dir = new File("data/saves");
+    if (!dir.exists()) dir.mkdirs();
+    }
+
 
     /**
      * Updates the level selector with the highest available level.
@@ -225,11 +322,22 @@ public class Main extends Application {
     playBtn.setOnAction(e -> {
     if (currentPlayerProfile == null) return;
     showLevelSelectScreen();
-});
+    });
+    Button continueBtn = createStyledButton("CONTINUE");
+
+    continueBtn.setOnAction(e -> {
+        String saveFile = getSaveFileForCurrentPlayer();
+        if (!new File(saveFile).exists()) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "No saved game found for this profile.").show();
+            return;
+        }
+        loadSavedGame();
+    });
 
         Button exitBtn = createStyledButton("EXIT");
         exitBtn.setOnAction(e -> primaryStage.close());
-        box.getChildren().addAll(playBtn, exitBtn);
+        box.getChildren().addAll(playBtn, continueBtn, exitBtn);
         return box;
     }
 /**
@@ -548,22 +656,13 @@ private void updateHighscoresList(ListView<String> list, int levelIndex) {
 
             switch (event.getCode()) {
                 case F5 -> {
-                    SaveManager.saveGame(engine, "savegame.dat");
-                    System.out.println("Game saved!");
+                    String saveFile = getSaveFileForCurrentPlayer();
+                    SaveManager.saveGame(engine, saveFile);
+                    System.out.println("Game saved for " + currentPlayerProfile.getPlayerName());
                 }
-                case F9 -> {
-                    GameEngine loaded = SaveManager.loadGame("savegame.dat");
-                    if (loaded != null) {
-                        engine = loaded;
-                        render();
-                        updateHUD();
-                        canvas.setWidth(engine.getLevel().getWidth()
-                                * TILE_SIZE);
-                        canvas.setHeight(engine.getLevel().getHeight()
-                                * TILE_SIZE);
-                        System.out.println("Game loaded!");
-                    }
-                }
+                case F9 -> loadSavedGame();
+
+
                 default -> engine.handleInput(event.getCode());
             }
         });
