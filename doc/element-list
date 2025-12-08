@@ -1,8 +1,0 @@
-module:com.example.groupjavafx
-entity
-game
-highscores
-items
-model
-player
-utils
