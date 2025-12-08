@@ -60,6 +60,6 @@ public class Player extends Entity {
      */
     @Override
     public String getSpritePath() {
-        return "src/main/resources/images/player.png";
+        return "src/main/resources/images/player/player.png";
     }
 }
