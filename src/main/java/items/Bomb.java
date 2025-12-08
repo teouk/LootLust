@@ -13,24 +13,18 @@ import model.Tile;
  * @version 1.0
  */
 public class Bomb extends Item {
-
+    /** Default 3-second countdown. */
+    private static final int DOWN_TIME = 3;
+    /** The radius bomb explodes in. */
     private double explosiveRadius;
-    private double downTime;           // used only for display (3..0)
+    /** To display bomb's countdown. */
+    private double downTime;
+    /** Bomb's status if it has exploded. */
     private boolean exploded;
+    /** Bomb's status if it has been triggered. */
     private boolean triggered;
-
-    // timeRemaining in the Level when this bomb was triggered
+    /** TimeRemaining in the Level when this bomb was triggered. */
     private Integer triggerTimeRemaining;
-
-    /**
-     * Creates a bomb with a collectable state and image reference.
-     * (Not normally used, kept for compatibility.)
-     * @param isCollectable whether this bomb is collectable
-     * @param objImg the sprite path
-     */
-    public Bomb(boolean isCollectable, String objImg) {
-        super(isCollectable, objImg);
-    }
 
     /**
      * Creates a bomb positioned on the grid with a 3-second countdown.
@@ -39,8 +33,8 @@ public class Bomb extends Item {
      */
     public Bomb(int x, int y) {
         super(x, y);
-        this.explosiveRadius = 0;      // 0 = full line until edge of map
-        this.downTime = 3;             // 3-second countdown
+        this.explosiveRadius = 0;
+        this.downTime = DOWN_TIME; // 3-second countdown
         this.triggered = false;
         this.exploded = false;
         this.triggerTimeRemaining = null;
@@ -48,43 +42,65 @@ public class Bomb extends Item {
     }
 
     /**
-     * Simulates a visual change on explosion by updating the image path.
-     * @param objImg the new sprite path
+     * Gets the radius bomb explodes in.
+     * @return the radius
      */
-    public void explode(String objImg) {
-        setObjImg(objImg);
-    }
-
-    //  getters / setters
-
     public double getExplosiveRadius() {
         return explosiveRadius;
     }
 
+    /**
+     * Sets the radius bomb explodes in.
+     * @param explosiveRadius the new radius
+     */
     public void setExplosiveRadius(double explosiveRadius) {
         this.explosiveRadius = explosiveRadius;
     }
 
+    /**
+     * Gets the current countdown time.
+     * @return the countdown time
+     */
     public double getDownTime() {
         return downTime;
     }
 
+    /**
+     * Sets the current countdown time.
+     * @param downTime the new countdown time
+     */
     public void setDownTime(double downTime) {
         this.downTime = downTime;
     }
 
+    /**
+     * Gets if the bomb has exploded.
+     * @return true if exploded, false otherwise
+     */
     public boolean isExploded() {
         return exploded;
     }
 
+    /**
+     * Sets the bomb explosion.
+     * @param exploded true if exploded, false otherwise
+     */
     public void setExploded(boolean exploded) {
         this.exploded = exploded;
     }
 
+    /**
+     * Checks if the bomb has been triggered.
+     * @return true if the bomb is triggered, false otherwise
+     */
     public boolean isTriggered() {
         return triggered;
     }
 
+    /**
+     * Sets the triggered state of the bomb.
+     * @param triggered true if the bomb is triggered, false otherwise
+     */
     public void setTriggered(boolean triggered) {
         this.triggered = triggered;
     }
@@ -116,11 +132,13 @@ public class Bomb extends Item {
         }
 
         int currentTime = level.getTimeRemaining();
-        int elapsed = triggerTimeRemaining - currentTime;  // seconds passed since trigger
-
+        // seconds have passed since the trigger
+        int elapsed = triggerTimeRemaining - currentTime;
         // Update downTime for display (3 → 2 → 1 → 0)
         double remaining = 3 - elapsed;
-        if (remaining < 0) remaining = 0;
+        if (remaining < 0) {
+            remaining = 0;
+        }
         this.downTime = remaining;
 
         // update PNG depending on time left
@@ -156,9 +174,19 @@ public class Bomb extends Item {
         propagateExplosion(level, originX, originY, 0, -1);  // up
     }
 
-    // Propagates the explosion in one direction until out of bounds,
-    // radius exceeded, or an indestructible item is hit.
-    private void propagateExplosion(Level level, int startX, int startY, int dx, int dy) {
+    /**
+     * Shows the explosion of a bomb in a specific direction within a level.
+     * @param level the game level in which the explosion propagates
+     * @param startX the x-coordinate of the explosion
+     * @param startY the y-coordinate of the explosion
+     * @param dx the horizontal direction of the explosion
+     * @param dy the vertical direction of the explosion
+     */
+    private void propagateExplosion(Level level,
+                                    int startX,
+                                    int startY,
+                                    int dx,
+                                    int dy) {
         int step = 0;
         int x = startX + dx;
         int y = startY + dy;
@@ -177,7 +205,7 @@ public class Bomb extends Item {
 
             var item = level.getItemAt(x, y);
             if (item != null) {
-                // Doors and Gates stop the explosion, but are not destroyed
+                // Doors and Gates stop the explosion but are not destroyed
                 if (item instanceof Door || item instanceof Gate) {
                     break;
                 }
@@ -194,6 +222,13 @@ public class Bomb extends Item {
         }
     }
 
+    /**
+     * Retrieves the sprite path for the bomb. If the bomb has exploded,
+     * it returns null. Otherwise, it returns the image path of the object.
+     *
+     * @return the sprite path of the bomb as a String,
+     * or null if the bomb has exploded
+     */
     @Override
     protected String getSpritePath() {
         if (exploded) {
@@ -202,6 +237,10 @@ public class Bomb extends Item {
         return objImg;
     }
 
+    /**
+     * Retrieves the symbol representation of the bomb.
+     * @return a string representing the bomb's current state:
+     */
     @Override
     public String getSymbol() {
         if (exploded) {
@@ -214,10 +253,13 @@ public class Bomb extends Item {
         }
     }
 
-    // Updates the bomb sprite depending on how much time is left.
+    /**
+     * Updates the sprite for the bomb based on the remaining countdown time.
+     */
     private void updateSpriteForCountdown() {
-        if (!triggered || exploded) return;
-
+        if (!triggered || exploded) {
+            return;
+        }
         int display = (int) Math.ceil(downTime);
 
         switch (display) {
@@ -226,10 +268,14 @@ public class Bomb extends Item {
             case 1 -> objImg = "src/main/resources/images/items/bomb1.png";
             default -> objImg = "src/main/resources/images/items/bomb.png";
         }
-
-        sprite = null; // force reload on next render
+        sprite = null; // force reload on the next render
     }
 
+    /**
+     * Checks if the bomb can be collected by a player or entity.
+     *
+     * @return false, since bombs are not collectable.
+     */
     @Override
     public boolean isCollectable() {
         return false;
